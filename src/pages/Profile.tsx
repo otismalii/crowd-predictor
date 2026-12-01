@@ -20,6 +20,8 @@ import FollowButton from "@/components/FollowButton";
 import StreakBadge from "@/components/StreakBadge";
 import ProfileEdit from "@/components/ProfileEdit";
 import AchievementBadges from "@/components/AchievementBadges";
+import DailyFreeBetProgress from "@/components/profile/DailyFreeBetProgress";
+import FollowedClubs from "@/components/profile/FollowedClubs";
 import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -233,6 +235,12 @@ const Profile = () => {
               <div className="mt-6">
                 <AchievementBadges userId={id!} />
               </div>
+              {isOwnProfile && (
+                <div className="mt-5 space-y-4">
+                  <FollowedClubs userId={id!} />
+                  <DailyFreeBetProgress userId={id!} />
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
