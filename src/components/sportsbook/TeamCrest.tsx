@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useDataSaver } from "@/hooks/useDataSaver";
+import { ClubCrestFallback } from "@/components/brand/FootballGlyphs";
 
 type Size = "xs" | "sm" | "md" | "lg";
 type Props = { name: string; logoUrl?: string | null; className?: string; size?: Size };
@@ -25,18 +26,18 @@ const TeamCrest = ({ name, logoUrl, className, size = "sm" }: Props) => {
       className={cn(
         "inline-flex shrink-0 items-center justify-center font-bold",
         SIZES[size],
-        !showImg && "rounded-full border border-border bg-muted text-muted-foreground",
+        "rounded-[.9rem] border border-white/10 bg-[#0e1912] p-1",
         className,
       )}
       aria-hidden
     >
       {showImg ? (
-        <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain drop-shadow"
+        <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,.45)]"
           onError={(e) => {
             const img = e.currentTarget;
             if (img.src.endsWith("/tiny")) img.src = logoUrl!; else setFailed(true);
           }} />
-      ) : initials}
+      ) : <ClubCrestFallback initials={initials} size={56} className="h-full w-full" />}
     </span>
   );
 };

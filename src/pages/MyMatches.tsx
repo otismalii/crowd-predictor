@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart, Search } from "lucide-react";
+import { ArrowRight, Heart, Search, CalendarDays } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
@@ -66,7 +66,7 @@ const MyMatches = () => {
   }, [user?.id, tick]);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="pitch-page min-h-screen pb-24">
       <SEOHead title="My Matches — Betwise" description="Live and upcoming football matches featuring your favourite teams." />
       <Navbar />
       <main className="container max-w-4xl space-y-6 py-6">
@@ -74,12 +74,14 @@ const MyMatches = () => {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Your clubs, in one feed</p>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-3xl font-black tracking-tight sm:text-4xl">My Matches</h1>
-              <p className="mt-1 text-sm text-muted-foreground">Live and upcoming fixtures for the teams you follow.</p>
+              <p className="pitch-kicker">Your matchday / personalised schedule</p>
+              <h1 className="pitch-display mt-2 text-5xl sm:text-6xl">MY MATCHES.</h1>
+              <p className="mt-2 text-sm text-muted-foreground">Live and upcoming fixtures for the teams you follow.</p>
             </div>
             <Button asChild variant="outline" className="gap-2">
               <Link to="/teams"><Search className="h-4 w-4" /> Manage teams</Link>
             </Button>
+            <Link to="/calendar" className="pitch-ghost-button"><CalendarDays className="h-4 w-4" /> Calendar</Link>
           </div>
         </header>
 

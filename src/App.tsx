@@ -35,6 +35,9 @@ const MatchDetail = lazy(() => import("./pages/MatchDetail"));
 const Teams = lazy(() => import("./pages/Teams"));
 const MyMatches = lazy(() => import("./pages/MyMatches"));
 const Intelligence = lazy(() => import("./pages/Intelligence"));
+const Players = lazy(() => import("./pages/Players"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const ClubDetail = lazy(() => import("./pages/ClubDetail"));
 const MyBets = lazy(() => import("./pages/MyBets"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Rules = lazy(() => import("./pages/Rules"));
@@ -129,6 +132,9 @@ const AnimatedRoutes = () => {
           <Route path="/intelligence" element={<AnimatedPage><Intelligence /></AnimatedPage>} />
           <Route path="/teams" element={<AnimatedPage><Teams /></AnimatedPage>} />
           <Route path="/my-matches" element={<AnimatedPage><MyMatches /></AnimatedPage>} />
+          <Route path="/players" element={<AnimatedPage><Players /></AnimatedPage>} />
+          <Route path="/calendar" element={<AnimatedPage><Calendar /></AnimatedPage>} />
+          <Route path="/club/:slug" element={<AnimatedPage><ClubDetail /></AnimatedPage>} />
           <Route path="/match/:id" element={<AnimatedPage><MatchDetail /></AnimatedPage>} />
           <Route path="/crash" element={<AnimatedPage><PopIt /></AnimatedPage>} />
           <Route path="/casino" element={<Navigate to="/crash" replace />} />
