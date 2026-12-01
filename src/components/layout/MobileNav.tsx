@@ -19,7 +19,7 @@ const MobileNav = () => {
       <div className="flex items-center justify-around px-1 py-1">
         {tabs.map((tab) => {
           const isActive = tab.to === "/sports"
-            ? location.pathname === "/" || location.pathname.startsWith("/sports") || location.pathname === "/match/" + location.pathname.split("/")[2]
+            ? location.pathname === "/" || location.pathname.startsWith("/sports") || location.pathname.startsWith("/match/")
             : tab.to === "/my-matches"
               ? location.pathname === "/my-matches" || location.pathname === "/teams"
               : location.pathname.startsWith(tab.to);
