@@ -32,6 +32,9 @@ import Auth from "./pages/Auth";
 
 // Lazy loads — public sportsbook
 const MatchDetail = lazy(() => import("./pages/MatchDetail"));
+const Teams = lazy(() => import("./pages/Teams"));
+const MyMatches = lazy(() => import("./pages/MyMatches"));
+const Intelligence = lazy(() => import("./pages/Intelligence"));
 const MyBets = lazy(() => import("./pages/MyBets"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Rules = lazy(() => import("./pages/Rules"));
@@ -123,6 +126,9 @@ const AnimatedRoutes = () => {
           <Route path="/" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
           <Route path="/sports" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
           <Route path="/sports/:competitionSlug" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
+          <Route path="/intelligence" element={<AnimatedPage><Intelligence /></AnimatedPage>} />
+          <Route path="/teams" element={<AnimatedPage><Teams /></AnimatedPage>} />
+          <Route path="/my-matches" element={<AnimatedPage><MyMatches /></AnimatedPage>} />
           <Route path="/match/:id" element={<AnimatedPage><MatchDetail /></AnimatedPage>} />
           <Route path="/crash" element={<AnimatedPage><PopIt /></AnimatedPage>} />
           <Route path="/casino" element={<Navigate to="/crash" replace />} />

@@ -94,8 +94,8 @@ const Sportsbook = () => {
             <img src={promoMatchday} alt="Matchday under the floodlights" width={1600} height={640} className="h-36 w-full object-cover sm:h-44" />
             <div className="absolute inset-0 flex flex-col justify-center gap-1 bg-gradient-to-r from-background/95 via-background/60 to-transparent p-5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-primary">Matchday</p>
-              <p className="font-display text-xl font-black leading-tight sm:text-2xl">Bet smart. Cash out on M-Pesa.</p>
-              <p className="text-xs text-muted-foreground">Live odds · Instant settlement · From KES 20</p>
+              <p className="font-display text-xl font-black leading-tight sm:text-2xl">Every match. Every moment.</p>
+              <p className="text-xs text-muted-foreground">Live scores · Match events · Your teams · Odds</p>
             </div>
           </section>
         )}
@@ -104,9 +104,15 @@ const Sportsbook = () => {
             {activeCompetition ? activeCompetition.name : "Football"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Fixed-odds betting on singles and accumulators. Odds update as the market moves.
+            Follow live scores, explore match centres and keep up with the clubs you support.
           </p>
         </header>
+
+        <nav aria-label="Football shortcuts" className="grid grid-cols-3 gap-2">
+          <Link to="/intelligence" className="rounded-xl border border-border/60 bg-card/50 p-3 text-center text-xs font-semibold transition-colors hover:border-primary/40 hover:text-primary">Intelligence</Link>
+          <Link to="/my-matches" className="rounded-xl border border-border/60 bg-card/50 p-3 text-center text-xs font-semibold transition-colors hover:border-primary/40 hover:text-primary">My Matches</Link>
+          <Link to="/teams" className="rounded-xl border border-border/60 bg-card/50 p-3 text-center text-xs font-semibold transition-colors hover:border-primary/40 hover:text-primary">Find Teams</Link>
+        </nav>
 
         <Tabs value={window} onValueChange={(v) => setWindow(v as FixtureWindow)}>
           <TabsList className="w-full">
