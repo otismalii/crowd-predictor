@@ -1,57 +1,35 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, Rocket, Wallet, Ticket, User } from "lucide-react";
+import { Radio, Brain, Users, Rocket, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 
 const MobileNav = () => {
   const location = useLocation();
   const { user } = useAuth();
-
   const tabs = [
-    { to: "/", label: "Home", icon: Home },
-    { to: "/my-bets", label: "My Bets", icon: Ticket },
+    { to: "/sports", label: "Live", icon: Radio },
+    { to: "/intelligence", label: "Intel", icon: Brain },
+    { to: "/my-matches", label: "My Teams", icon: Users },
     { to: "/crash", label: "Pop It", icon: Rocket },
-    { to: "/wallet", label: "Wallet", icon: Wallet },
-    { to: user ? `/profile/${user.id}` : "/auth", label: user ? "Profile" : "Sign in", icon: User },
+    { to: user ? "/profile/" + user.id : "/auth", label: user ? "Profile" : "Sign in", icon: User },
   ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-background/95 backdrop-blur-xl md:hidden safe-area-bottom">
       <div className="flex items-center justify-around px-1 py-1">
         {tabs.map((tab) => {
-          const base = tab.to.split("?")[0];
-          const isActive = base === "/"
-            ? location.pathname === "/"
-            : location.pathname.startsWith(base.split("/").slice(0, 2).join("/"));
-
+          const isActive = tab.to === "/sports"
+            ? location.pathname === "/" || location.pathname.startsWith("/sports") || location.pathname.startsWith("/match/")
+            : tab.to === "/my-matches"
+              ? location.pathname === "/my-matches" || location.pathname === "/teams"
+              : location.pathname.startsWith(tab.to);
           return (
-            <Link
-              key={tab.label}
-              to={tab.to}
-              className="relative flex flex-col items-center justify-center min-w-0 flex-1 py-2 px-1 group"
-            >
-              {isActive && (
-                <motion.div
-                  layoutId="mobile-nav-indicator"
-                  className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-primary rounded-full"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-              <motion.div
-                whileTap={{ scale: 0.85 }}
-                className={`flex items-center justify-center h-8 w-8 rounded-xl transition-colors ${
-                  isActive ? "bg-primary/10" : "group-active:bg-muted/50"
-                }`}
-              >
-                <tab.icon className={`h-[18px] w-[18px] transition-colors ${
-                  isActive ? "text-primary" : "text-muted-foreground"
-                }`} />
+            <Link key={tab.label} to={tab.to} className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-1 py-2">
+              {isActive && <motion.div layoutId="mobile-nav-indicator" className="absolute -top-0.5 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary" transition={{ type: "spring", stiffness: 400, damping: 30 }} />}
+              <motion.div whileTap={{ scale: 0.88 }} className={isActive ? "flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary" : "flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground"}>
+                <tab.icon className="h-[18px] w-[18px]" />
               </motion.div>
-              <span className={`text-[10px] font-medium mt-0.5 transition-colors ${
-                isActive ? "text-primary" : "text-muted-foreground"
-              }`}>
-                {tab.label}
-              </span>
+              <span className={isActive ? "mt-0.5 text-[10px] font-semibold text-primary" : "mt-0.5 text-[10px] font-medium text-muted-foreground"}>{tab.label}</span>
             </Link>
           );
         })}
