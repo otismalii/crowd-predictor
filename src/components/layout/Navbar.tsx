@@ -78,7 +78,7 @@ const Navbar = () => {
         </div>
 
         <div className="flex items-center gap-1">
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             {user && <WalletBalance />}
             {user && <NotificationBell />}
             <ThemeToggle />
@@ -99,7 +99,7 @@ const Navbar = () => {
               <Button onClick={() => navigate("/auth")} size="sm" className="ml-1 h-8">Sign in</Button>
             )}
           </div>
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex items-center gap-1 lg:hidden">
             {user && <NotificationBell />}
             <button type="button" aria-label={mobileOpen ? "Close menu" : "Open menu"} className="p-2 text-foreground" onClick={() => setMobileOpen(!mobileOpen)}>
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
