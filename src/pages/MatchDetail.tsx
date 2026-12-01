@@ -305,7 +305,7 @@ const MatchDetail = () => {
                   <div className="flex min-w-0 flex-col items-center gap-2 text-center">
                     <TeamCrest name={home} logoUrl={fixture.home_team?.logo_url} size="lg" />
                     <span className="max-w-full truncate font-display text-sm font-bold sm:text-base">{home}</span>
-                    <TeamFollowButton teamId={fixture.home_team?.id || ""} initialFavorite={favorites.includes(fixture.home_team?.id || "")} compact />
+                    {fixture.home_team?.id && <TeamFollowButton teamId={fixture.home_team.id} initialFavorite={favorites.includes(fixture.home_team.id)} compact />}
                   </div>
                   <div className="min-w-0 text-center">
                     <p className="font-display text-3xl font-black tabular-nums sm:text-5xl">
@@ -317,7 +317,7 @@ const MatchDetail = () => {
                   <div className="flex min-w-0 flex-col items-center gap-2 text-center">
                     <TeamCrest name={away} logoUrl={fixture.away_team?.logo_url} size="lg" />
                     <span className="max-w-full truncate font-display text-sm font-bold sm:text-base">{away}</span>
-                    <TeamFollowButton teamId={fixture.away_team?.id || ""} initialFavorite={favorites.includes(fixture.away_team?.id || "")} compact />
+                    {fixture.away_team?.id && <TeamFollowButton teamId={fixture.away_team.id} initialFavorite={favorites.includes(fixture.away_team.id)} compact />}
                   </div>
                 </div>
                 {isLive && (
