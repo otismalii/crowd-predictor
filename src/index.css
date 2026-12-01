@@ -179,6 +179,25 @@
 
 /* Betwise matchday visual system — athletic editorial, transparent layers, crest-first. */
 .pitch-page {
+  --background: 152 22% 5%;
+  --foreground: 90 30% 95%;
+  --card: 145 24% 9%;
+  --card-foreground: 90 30% 95%;
+  --popover: 145 24% 9%;
+  --popover-foreground: 90 30% 95%;
+  --primary: 87 100% 72%;
+  --primary-foreground: 150 35% 5%;
+  --secondary: 145 14% 14%;
+  --secondary-foreground: 90 30% 95%;
+  --muted: 145 14% 13%;
+  --muted-foreground: 104 20% 62%;
+  --accent: 38 84% 65%;
+  --accent-foreground: 150 35% 5%;
+  --destructive: 354 78% 52%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 145 13% 18%;
+  --input: 145 13% 18%;
+  --ring: 87 100% 72%;
   --pitch-ink: #07100b;
   --pitch-panel: rgba(17, 29, 21, .62);
   --pitch-line: rgba(226, 246, 225, .1);
