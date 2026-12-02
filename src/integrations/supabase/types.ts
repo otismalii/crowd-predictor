@@ -824,6 +824,43 @@ export type Database = {
           },
         ]
       }
+      intelligence_subscriptions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          idempotency_key: string
+          plan_key: string
+          price_kes: number
+          starts_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          idempotency_key: string
+          plan_key: string
+          price_kes: number
+          starts_at: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          idempotency_key?: string
+          plan_key?: string
+          price_kes?: number
+          starts_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       job_definitions: {
         Row: {
           created_at: string
@@ -4182,6 +4219,10 @@ export type Database = {
           p_idempotency_key: string
           p_reference_id: string
         }
+        Returns: Json
+      }
+      fn_purchase_intelligence_pro: {
+        Args: { p_idempotency_key: string; p_plan_key: string }
         Returns: Json
       }
       fn_refund_market: {
