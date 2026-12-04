@@ -140,7 +140,7 @@ const AnimatedRoutes = () => {
           <Route path="/match/:id" element={<AnimatedPage><MatchDetail /></AnimatedPage>} />
           <Route path="/crash" element={<Navigate to="/" replace />} />
           <Route path="/casino" element={<Navigate to="/" replace />} />
-          <Route path="/live" element={<Navigate to="/sports?live=1" replace />} />
+          <Route path="/live" element={<Navigate to="/sports?view=live" replace />} />
           <Route path="/dashboard" element={<Navigate to="/my-slips" replace />} />
           <Route path="/activity" element={<Navigate to="/my-slips" replace />} />
           <Route path="/my-bets" element={<Navigate to="/my-slips" replace />} />
