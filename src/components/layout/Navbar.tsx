@@ -15,7 +15,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import NotificationBell from "@/components/NotificationBell";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import WalletBalance from "@/components/WalletBalance";
 import { BetwiseMark } from "@/components/brand/FootballGlyphs";
 
 const primaryLinks = [
@@ -96,8 +95,6 @@ const Navbar = () => {
 
         <div className="flex items-center gap-1">
           <div className="hidden items-center gap-2 lg:flex">
-            <Link to="/crash" className="rounded-lg px-3 py-2 text-[11px] font-bold uppercase tracking-[.12em] text-amber-300/90 transition-colors hover:bg-amber-300/10">Pop It</Link>
-            {user && <WalletBalance />}
             {user && <NotificationBell />}
             <ThemeToggle />
             {user ? (
@@ -106,7 +103,6 @@ const Navbar = () => {
                 <DropdownMenuContent align="end" className="w-48">
                   <DropdownMenuLabel className="text-xs">Account</DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => navigate("/my-bets")}><Trophy className="mr-2 h-4 w-4" /> My Bets</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate("/wallet")}><Wallet className="mr-2 h-4 w-4" /> Wallet</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate("/profile/" + user.id)}><User className="mr-2 h-4 w-4" /> Profile</DropdownMenuItem>
                   {isAdmin && <><DropdownMenuSeparator /><DropdownMenuItem onClick={() => navigate("/admin")} className="text-primary"><Shield className="mr-2 h-4 w-4" /> Control Room</DropdownMenuItem></>}
                   <DropdownMenuSeparator />
