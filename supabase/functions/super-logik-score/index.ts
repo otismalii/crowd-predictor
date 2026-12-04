@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { scoreOutcome } from "../../../src/lib/superLogik.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("APP_ORIGIN") || "https://betwiseke.vercel.app",
@@ -56,17 +57,16 @@ Deno.serve(async (req) => {
       if (prediction.market_key === "btts") outcomeKey = home > 0 && away > 0 ? "yes" : "no";
       if (!outcomeKey) { skipped++; continue; }
 
-      const probabilities = prediction.probabilities as Record<string, unknown>;
-      const keys = Object.keys(probabilities);
-      if (!keys.length || !keys.every((key) => typeof probabilities[key] === "number")) { skipped++; continue; }
-      const actualProbability = Number(probabilities[outcomeKey]);
-      if (!Number.isFinite(actualProbability) || actualProbability < 0 || actualProbability > 1) { skipped++; continue; }
-      const brier = keys.reduce((sum, key) => {
-        const predicted = Number(probabilities[key]);
-        const actual = key === outcomeKey ? 1 : 0;
-        return sum + Math.pow(predicted - actual, 2);
-      }, 0);
-      const logLoss = -Math.log(Math.max(actualProbability, 1e-15));
+      const probabilities = prediction.probabilities as Record<string, number>;
+      let scores: { brierScore: number; logLoss: number };
+      try {
+        scores = scoreOutcome(probabilities, outcomeKey);
+      } catch {
+        skipped++;
+        continue;
+      }
+      const brier = scores.brierScore;
+      const logLoss = scores.logLoss;
       const { error: insertError } = await admin.from("super_logik_prediction_outcomes").insert({
         prediction_id: prediction.id,
         outcome_key: outcomeKey,
