@@ -17,3 +17,6 @@ verify_jwt = false
 [functions.sync-content]
 verify_jwt = false
 
+
+[functions.super-logik-predict]
+verify_jwt = true

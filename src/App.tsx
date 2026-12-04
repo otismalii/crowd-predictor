@@ -15,10 +15,8 @@ import { lazy, Suspense, forwardRef } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import PageLoader from "@/components/PageLoader";
 import { PlayerRoute, AdminRoute } from "@/routes/route-guards";
-import PopIt from "./pages/casino/PopIt";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import { BetSlipProvider } from "@/contexts/BetSlipContext";
-import BetSlipDrawer from "@/components/sportsbook/BetSlipDrawer";
 
 const MarketAliasRedirect = () => {
   const { id } = useParams();
@@ -27,7 +25,7 @@ const MarketAliasRedirect = () => {
 
 
 // Eager loads — critical path
-import Sportsbook from "./pages/Sportsbook";
+import SuperLogikToday from "./pages/SuperLogikToday";
 import Auth from "./pages/Auth";
 
 // Lazy loads — public sportsbook
@@ -38,7 +36,9 @@ const Intelligence = lazy(() => import("./pages/Intelligence"));
 const Players = lazy(() => import("./pages/Players"));
 const Calendar = lazy(() => import("./pages/Calendar"));
 const ClubDetail = lazy(() => import("./pages/ClubDetail"));
-const MyBets = lazy(() => import("./pages/MyBets"));
+const MySlips = lazy(() => import("./pages/MySlips"));
+const Performance = lazy(() => import("./pages/Performance"));
+const Subscription = lazy(() => import("./pages/Subscription"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Rules = lazy(() => import("./pages/Rules"));
 
@@ -48,8 +48,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 
 // Lazy loads — player
-const Profile = lazy(() => import("./pages/Profile"));
-const Wallet = lazy(() => import("./pages/Wallet"));
+const Profile = lazy(() => import("./pages/AccountProfile"));
 
 // Lazy loads — admin
 const AdminLayout = lazy(() => import("./components/admin/shell/AdminLayout"));
@@ -126,27 +125,30 @@ const AnimatedRoutes = () => {
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           {/* ========== PUBLIC SPORTSBOOK ========== */}
-          <Route path="/" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
-          <Route path="/sports" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
-          <Route path="/sports/:competitionSlug" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
+          <Route path="/" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
+          <Route path="/sports" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
+          <Route path="/sports/:competitionSlug" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
           <Route path="/intelligence" element={<AnimatedPage><Intelligence /></AnimatedPage>} />
+          <Route path="/my-slips" element={<AnimatedPage><MySlips /></AnimatedPage>} />
+          <Route path="/performance" element={<AnimatedPage><Performance /></AnimatedPage>} />
+          <Route path="/subscription" element={<AnimatedPage><Subscription /></AnimatedPage>} />
           <Route path="/teams" element={<AnimatedPage><Teams /></AnimatedPage>} />
           <Route path="/my-matches" element={<AnimatedPage><MyMatches /></AnimatedPage>} />
           <Route path="/players" element={<AnimatedPage><Players /></AnimatedPage>} />
           <Route path="/calendar" element={<AnimatedPage><Calendar /></AnimatedPage>} />
           <Route path="/club/:slug" element={<AnimatedPage><ClubDetail /></AnimatedPage>} />
           <Route path="/match/:id" element={<AnimatedPage><MatchDetail /></AnimatedPage>} />
-          <Route path="/crash" element={<AnimatedPage><PopIt /></AnimatedPage>} />
-          <Route path="/casino" element={<Navigate to="/crash" replace />} />
+          <Route path="/crash" element={<Navigate to="/" replace />} />
+          <Route path="/casino" element={<Navigate to="/" replace />} />
           <Route path="/live" element={<Navigate to="/sports?live=1" replace />} />
-          <Route path="/dashboard" element={<Navigate to="/my-bets" replace />} />
-          <Route path="/activity" element={<Navigate to="/my-bets" replace />} />
-          <Route path="/my-bets" element={<AnimatedPage><PlayerRoute><MyBets /></PlayerRoute></AnimatedPage>} />
+          <Route path="/dashboard" element={<Navigate to="/my-slips" replace />} />
+          <Route path="/activity" element={<Navigate to="/my-slips" replace />} />
+          <Route path="/my-bets" element={<Navigate to="/my-slips" replace />} />
           <Route path="/leaderboard" element={<AnimatedPage><Leaderboard /></AnimatedPage>} />
           <Route path="/rules" element={<AnimatedPage><Rules /></AnimatedPage>} />
           <Route path="/markets" element={<Navigate to="/sports" replace />} />
           <Route path="/markets/:id" element={<Navigate to="/sports" replace />} />
-          <Route path="/portfolio" element={<Navigate to="/my-bets" replace />} />
+          <Route path="/portfolio" element={<Navigate to="/my-slips" replace />} />
           <Route path="/watchlist" element={<Navigate to="/sports" replace />} />
           <Route path="/creator" element={<Navigate to="/sports" replace />} />
           <Route path="/sources" element={<Navigate to="/rules" replace />} />
@@ -159,7 +161,7 @@ const AnimatedRoutes = () => {
 
           {/* ========== PLAYER ========== */}
           <Route path="/profile/:id" element={<AnimatedPage><Profile /></AnimatedPage>} />
-          <Route path="/wallet" element={<AnimatedPage><PlayerRoute><Wallet /></PlayerRoute></AnimatedPage>} />
+          <Route path="/wallet" element={<Navigate to="/" replace />} />
 
           {/* ========== ADMIN (v4 LDX: 6 domains) ========== */}
           <Route path="/admin" element={<AdminRoute><Suspense fallback={<PageLoader />}><AdminLayout /></Suspense></AdminRoute>}>
@@ -230,7 +232,6 @@ const AnimatedRoutes = () => {
           <Route path="*" element={<AnimatedPage><NotFound /></AnimatedPage>} />
         </Routes>
       </AnimatePresence>
-      {!isAuthPage && !isAdminPage && <BetSlipDrawer />}
       {!isAuthPage && !isAdminPage && <MobileNav />}
       <InstallBanner />
     </>

@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
-import MarketBoard from "@/components/sportsbook/MarketBoard";
+
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import TeamFollowButton from "@/components/teams/TeamFollowButton";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import { getFavoriteTeamIds } from "@/services/favoritesService";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Fixture, MarketDefinition, MatchOdds } from "@/types/sportsbook";
+import { effectiveOdds, selectionLabel } from "@/types/sportsbook";
 
 type MatchEvent = {
   id: string;
@@ -400,10 +401,14 @@ const MatchDetail = () => {
               {activeTab === "odds" && (
                 <div className="space-y-3">
                   <div>
-                    <h2 className="font-display text-xl font-bold">Odds & markets</h2>
-                    <p className="text-xs text-muted-foreground">Prices can change before a selection is accepted. The server rechecks all odds when a bet is placed.</p>
+                    <h2 className="font-display text-xl font-bold">Market context</h2>
+                    <p className="text-xs text-muted-foreground">Reference prices from connected market feeds. Betwise does not accept or submit wagers.</p>
                   </div>
-                  <MarketBoard fixture={fixture} odds={odds} markets={markets} />
+                  {odds.length ? <div className="space-y-3">{markets.map((market) => {
+                    const rows = odds.filter((row) => row.market === market.key && !row.is_suspended);
+                    if (!rows.length) return null;
+                    return <section key={market.key} className="rounded-xl border border-border/60 bg-card/50 p-3"><h3 className="mb-2 text-sm font-semibold">{market.display_name}</h3><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{rows.map((row) => <div key={row.id} className="rounded-lg bg-muted/30 px-3 py-2"><p className="text-xs text-muted-foreground">{selectionLabel(row.market,row.selection,row.line,fixture.home_team?.name,fixture.away_team?.name)}</p><p className="mt-1 font-mono text-base font-bold">{effectiveOdds(row).toFixed(2)}</p></div>)}</div></section>;
+                  })}</div> : <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No current market reference data for this fixture.</div>}
                 </div>
               )}
             </section>
