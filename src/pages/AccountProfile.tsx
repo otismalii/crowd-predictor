@@ -15,7 +15,7 @@ export default function AccountProfile() {
     queryKey: ["public-profile", id],
     enabled: Boolean(id && !own),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("public_profiles")
+      const { data, error } = await supabase.from("public_profiles")
         .select("id,username,avatar_url,bio,followers_count,created_at")
         .eq("id", id).single();
       if (error) throw error;

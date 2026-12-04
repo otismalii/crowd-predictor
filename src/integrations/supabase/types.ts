@@ -3609,6 +3609,57 @@ export type Database = {
         }
         Relationships: []
       }
+      external_wager_records: {
+        Row: { id: string; user_id: string; bookmaker_name: string; stake: number; combined_odds: number; currency: string; slip_snapshot: Json; placed_at: string; external_reference: string | null; user_reported_result: string; reported_at: string | null; created_at: string }
+        Insert: { id?: string; user_id: string; bookmaker_name: string; stake: number; combined_odds: number; currency?: string; slip_snapshot: Json; placed_at: string; external_reference?: string | null; user_reported_result?: string; reported_at?: string | null; created_at?: string }
+        Update: { id?: string; user_id?: string; bookmaker_name?: string; stake?: number; combined_odds?: number; currency?: string; slip_snapshot?: Json; placed_at?: string; external_reference?: string | null; user_reported_result?: string; reported_at?: string | null; created_at?: string }
+        Relationships: []
+      }
+      subscription_plans: {
+        Row: { id: string; plan_key: string; display_name: string; description: string | null; amount: number | null; currency: string; billing_interval: string; features: Json; is_public: boolean; is_active: boolean; created_at: string; updated_at: string }
+        Insert: { id?: string; plan_key: string; display_name: string; description?: string | null; amount?: number | null; currency?: string; billing_interval?: string; features?: Json; is_public?: boolean; is_active?: boolean; created_at?: string; updated_at?: string }
+        Update: { id?: string; plan_key?: string; display_name?: string; description?: string | null; amount?: number | null; currency?: string; billing_interval?: string; features?: Json; is_public?: boolean; is_active?: boolean; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      user_subscriptions: {
+        Row: { id: string; user_id: string; plan_id: string; status: string; starts_at: string; current_period_start: string | null; current_period_end: string | null; cancel_at_period_end: boolean; provider: string | null; provider_customer_ref: string | null; provider_subscription_ref: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; user_id: string; plan_id: string; status: string; starts_at: string; current_period_start?: string | null; current_period_end?: string | null; cancel_at_period_end?: boolean; provider?: string | null; provider_customer_ref?: string | null; provider_subscription_ref?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; user_id?: string; plan_id?: string; status?: string; starts_at?: string; current_period_start?: string | null; current_period_end?: string | null; cancel_at_period_end?: boolean; provider?: string | null; provider_customer_ref?: string | null; provider_subscription_ref?: string | null; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "user_subscriptions_plan_id_fkey"; columns: ["plan_id"]; isOneToOne: false; referencedRelation: "subscription_plans"; referencedColumns: ["id"] }]
+      }
+      subscription_payment_events: {
+        Row: { id: string; user_subscription_id: string | null; provider: string; provider_event_id: string; event_type: string; amount: number | null; currency: string; verified_at: string | null; payload_hash: string; created_at: string }
+        Insert: { id?: string; user_subscription_id?: string | null; provider: string; provider_event_id: string; event_type: string; amount?: number | null; currency?: string; verified_at?: string | null; payload_hash: string; created_at?: string }
+        Update: { id?: string; user_subscription_id?: string | null; provider?: string; provider_event_id?: string; event_type?: string; amount?: number | null; currency?: string; verified_at?: string | null; payload_hash?: string; created_at?: string }
+        Relationships: []
+      }
+      super_logik_models: {
+        Row: { id: string; model_key: string; version: string; display_name: string; description: string | null; status: string; metadata: Json; created_at: string }
+        Insert: { id?: string; model_key: string; version: string; display_name: string; description?: string | null; status?: string; metadata?: Json; created_at?: string }
+        Update: { id?: string; model_key?: string; version?: string; display_name?: string; description?: string | null; status?: string; metadata?: Json; created_at?: string }
+        Relationships: []
+      }
+      super_logik_evidence_snapshots: {
+        Row: { id: string; fixture_id: string; source_manifest: Json; input_snapshot: Json; data_quality: Json; captured_at: string; content_hash: string; created_at: string }
+        Insert: { id?: string; fixture_id: string; source_manifest?: Json; input_snapshot: Json; data_quality?: Json; captured_at?: string; content_hash: string; created_at?: string }
+        Update: { id?: string; fixture_id?: string; source_manifest?: Json; input_snapshot?: Json; data_quality?: Json; captured_at?: string; content_hash?: string; created_at?: string }
+        Relationships: []
+      }
+      super_logik_predictions: {
+        Row: { id: string; fixture_id: string; market_key: string; model_id: string; evidence_snapshot_id: string; probabilities: Json; rationale: Json; uncertainty: Json; status: string; generated_at: string; published_at: string | null; created_at: string }
+        Insert: { id?: string; fixture_id: string; market_key: string; model_id: string; evidence_snapshot_id: string; probabilities: Json; rationale?: Json; uncertainty?: Json; status?: string; generated_at?: string; published_at?: string | null; created_at?: string }
+        Update: { id?: string; fixture_id?: string; market_key?: string; model_id?: string; evidence_snapshot_id?: string; probabilities?: Json; rationale?: Json; uncertainty?: Json; status?: string; generated_at?: string; published_at?: string | null; created_at?: string }
+        Relationships: [
+          { foreignKeyName: "super_logik_predictions_model_id_fkey"; columns: ["model_id"]; isOneToOne: false; referencedRelation: "super_logik_models"; referencedColumns: ["id"] },
+          { foreignKeyName: "super_logik_predictions_evidence_snapshot_id_fkey"; columns: ["evidence_snapshot_id"]; isOneToOne: false; referencedRelation: "super_logik_evidence_snapshots"; referencedColumns: ["id"] }
+        ]
+      }
+      super_logik_prediction_outcomes: {
+        Row: { id: string; prediction_id: string; outcome_key: string; actual_result: Json; verification_source: Json; resolved_at: string; brier_score: number | null; log_loss: number | null; created_at: string }
+        Insert: { id?: string; prediction_id: string; outcome_key: string; actual_result: Json; verification_source?: Json; resolved_at: string; brier_score?: number | null; log_loss?: number | null; created_at?: string }
+        Update: { id?: string; prediction_id?: string; outcome_key?: string; actual_result?: Json; verification_source?: Json; resolved_at?: string; brier_score?: number | null; log_loss?: number | null; created_at?: string }
+        Relationships: [{ foreignKeyName: "super_logik_prediction_outcomes_prediction_id_fkey"; columns: ["prediction_id"]; isOneToOne: true; referencedRelation: "super_logik_predictions"; referencedColumns: ["id"] }]
+      }
     }
     Views: {
       match_h2h: {
@@ -4381,6 +4432,8 @@ export type Database = {
         Returns: boolean
       }
     }
+      fn_has_subscription_entitlement: { Args: { p_feature: string }; Returns: boolean }
+      fn_super_logik_performance: { Args: Record<PropertyKey, never>; Returns: { resolved_count: number; accuracy: number | null; mean_brier_score: number | null; mean_log_loss: number | null }[] }
     Enums: {
       app_role:
         | "admin"
