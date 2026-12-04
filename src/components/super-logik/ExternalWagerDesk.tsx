@@ -13,11 +13,12 @@ type RecordRow = { id: string; bookmaker_name: string; stake: number; combined_o
 
 export default function ExternalWagerDesk() {
   const { user } = useAuth();
-  const { selections, combinedOdds } = useBetSlip();
+  const { selections } = useBetSlip();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [bookmaker, setBookmaker] = useState("");
   const [stake, setStake] = useState("");
+  const [actualOdds, setActualOdds] = useState("");
   const [reference, setReference] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -34,13 +35,13 @@ export default function ExternalWagerDesk() {
   });
   const save = async () => {
     const amount = Number(stake);
-    if (!user || !selections.length || bookmaker.trim().length < 2 || !Number.isFinite(amount) || amount <= 0 || !confirmed) return;
+    if (!user || !selections.length || bookmaker.trim().length < 2 || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(Number(actualOdds)) || Number(actualOdds) <= 1 || !confirmed) return;
     setSaving(true);
     const { error } = await supabase.from("external_wager_records").insert({
       user_id: user.id,
       bookmaker_name: bookmaker.trim(),
       stake: amount,
-      combined_odds: combinedOdds,
+      combined_odds: Number(actualOdds),
       currency: "KES",
       slip_snapshot: selections,
       placed_at: new Date().toISOString(),
@@ -50,7 +51,7 @@ export default function ExternalWagerDesk() {
     setSaving(false);
     if (error) { toast.error("Could not save external wager record", { description: error.message }); return; }
     toast.success("External wager record saved");
-    setOpen(false); setConfirmed(false); setBookmaker(""); setStake(""); setReference("");
+    setOpen(false); setConfirmed(false); setBookmaker(""); setStake(""); setActualOdds(""); setReference("");
     await client.invalidateQueries({ queryKey: ["external-wager-records", user.id] });
   };
   const updateResult = async (id: string, result: string) => {
@@ -76,10 +77,11 @@ export default function ExternalWagerDesk() {
         <div className="mt-4 space-y-3">
           <div><Label htmlFor="external-bookmaker">Bookmaker</Label><Input id="external-bookmaker" value={bookmaker} onChange={(event) => setBookmaker(event.target.value)} placeholder="Bookmaker name" className="mt-1" /></div>
           <div><Label htmlFor="external-stake">Stake (KES)</Label><Input id="external-stake" type="number" min="1" step="1" value={stake} onChange={(event) => setStake(event.target.value)} placeholder="Amount actually staked" className="mt-1" /></div>
+          <div><Label htmlFor="external-odds">Actual combined odds</Label><Input id="external-odds" type="number" min="1.01" step="0.01" value={actualOdds} onChange={(event) => setActualOdds(event.target.value)} placeholder="Odds shown on the placed ticket" className="mt-1" /></div>
           <div><Label htmlFor="external-reference">Optional bookmaker reference</Label><Input id="external-reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Ticket/reference ID" className="mt-1" /></div>
           <label className="flex items-start gap-2 text-xs leading-5 text-white/60"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1" />I confirm that this slip was placed externally and the stake entered is the amount actually placed.</label>
         </div>
-        <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save} disabled={saving || !confirmed || bookmaker.trim().length < 2 || Number(stake) <= 0}>{saving ? "Saving…" : "Save record"}</Button></div>
+        <div className="mt-5 flex justify-end gap-2"><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={save} disabled={saving || !confirmed || bookmaker.trim().length < 2 || Number(stake) <= 0 || Number(actualOdds) <= 1}>{saving ? "Saving…" : "Save record"}</Button></div>
       </div>
     </div>}
   </section>;
