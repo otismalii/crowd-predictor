@@ -6,7 +6,7 @@ export default function MatchPredictionPanel({ fixtureId }: { fixtureId: string 
   const query = useQuery({
     queryKey: ["super-logik-match", fixtureId],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("super_logik_predictions")
+      const { data, error } = await supabase.from("super_logik_predictions")
         .select("id,market_key,probabilities,rationale,uncertainty,published_at,model:super_logik_models(display_name,version)")
         .eq("fixture_id", fixtureId).eq("status", "published")
         .not("published_at", "is", null).lte("published_at", new Date().toISOString())
