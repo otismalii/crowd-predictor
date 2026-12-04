@@ -379,7 +379,7 @@ const MatchDetail = () => {
                 </div>
               )}
 
-              {activeTab === "intelligence" && <MatchPredictionPanel fixtureId={fixture.id} />}
+              {activeTab === "intelligence" && <MatchPredictionPanel fixture={fixture} />}
 
               {activeTab === "lineups" && (
                 <div className="rounded-2xl border border-dashed border-border p-8">
@@ -395,7 +395,7 @@ const MatchDetail = () => {
                 <div className="space-y-3">
                   <div>
                     <h2 className="font-display text-xl font-bold">Market context</h2>
-                    <p className="text-xs text-muted-foreground">Reference prices from connected market feeds. Betwise does not accept or submit wagers.</p>
+                    <p className="text-xs text-muted-foreground">Indicative reference prices from Betwise market data, not a bookmaker quote. Betwise does not accept or submit wagers.</p>
                   </div>
                   <MarketReferenceBoard fixture={fixture} odds={odds} markets={markets} />
                 </div>
