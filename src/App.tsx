@@ -36,7 +36,6 @@ const Intelligence = lazy(() => import("./pages/Intelligence"));
 const Players = lazy(() => import("./pages/Players"));
 const Calendar = lazy(() => import("./pages/Calendar"));
 const ClubDetail = lazy(() => import("./pages/ClubDetail"));
-const MyBets = lazy(() => import("./pages/MyBets"));
 const MySlips = lazy(() => import("./pages/MySlips"));
 const Performance = lazy(() => import("./pages/Performance"));
 const Subscription = lazy(() => import("./pages/Subscription"));
@@ -49,8 +48,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 
 // Lazy loads — player
-const Profile = lazy(() => import("./pages/Profile"));
-const Wallet = lazy(() => import("./pages/Wallet"));
+const Profile = lazy(() => import("./pages/AccountProfile"));
 
 // Lazy loads — admin
 const AdminLayout = lazy(() => import("./components/admin/shell/AdminLayout"));
@@ -143,14 +141,14 @@ const AnimatedRoutes = () => {
           <Route path="/crash" element={<Navigate to="/" replace />} />
           <Route path="/casino" element={<Navigate to="/" replace />} />
           <Route path="/live" element={<Navigate to="/sports?live=1" replace />} />
-          <Route path="/dashboard" element={<Navigate to="/my-bets" replace />} />
-          <Route path="/activity" element={<Navigate to="/my-bets" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/my-slips" replace />} />
+          <Route path="/activity" element={<Navigate to="/my-slips" replace />} />
           <Route path="/my-bets" element={<Navigate to="/my-slips" replace />} />
           <Route path="/leaderboard" element={<AnimatedPage><Leaderboard /></AnimatedPage>} />
           <Route path="/rules" element={<AnimatedPage><Rules /></AnimatedPage>} />
           <Route path="/markets" element={<Navigate to="/sports" replace />} />
           <Route path="/markets/:id" element={<Navigate to="/sports" replace />} />
-          <Route path="/portfolio" element={<Navigate to="/my-bets" replace />} />
+          <Route path="/portfolio" element={<Navigate to="/my-slips" replace />} />
           <Route path="/watchlist" element={<Navigate to="/sports" replace />} />
           <Route path="/creator" element={<Navigate to="/sports" replace />} />
           <Route path="/sources" element={<Navigate to="/rules" replace />} />
@@ -163,7 +161,7 @@ const AnimatedRoutes = () => {
 
           {/* ========== PLAYER ========== */}
           <Route path="/profile/:id" element={<AnimatedPage><Profile /></AnimatedPage>} />
-          <Route path="/wallet" element={<AnimatedPage><PlayerRoute><Wallet /></PlayerRoute></AnimatedPage>} />
+          <Route path="/wallet" element={<Navigate to="/" replace />} />
 
           {/* ========== ADMIN (v4 LDX: 6 domains) ========== */}
           <Route path="/admin" element={<AdminRoute><Suspense fallback={<PageLoader />}><AdminLayout /></Suspense></AdminRoute>}>
