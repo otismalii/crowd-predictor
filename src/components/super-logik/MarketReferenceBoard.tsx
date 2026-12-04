@@ -18,7 +18,7 @@ export default function MarketReferenceBoard({ fixture, odds, markets }: { fixtu
           const saved = has(row.match_id, row.market, row.selection, row.line);
           return <div key={row.id} className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 px-3 py-2.5">
             <div className="min-w-0"><p className="truncate text-xs font-semibold">{label}</p><p className="mt-0.5 text-[10px] text-muted-foreground">Market reference · {price.toFixed(2)}</p></div>
-            <Button size="sm" variant={saved ? "secondary" : "outline"} className="shrink-0" onClick={() => toggleSelection({ matchId: fixture.id, market: row.market, selection: row.selection, line: row.line, odds: price, matchLabel: (fixture.home_team?.name || "Home") + " vs " + (fixture.away_team?.name || "Away"), marketLabel: market.display_name, selectionLabel: label, kickoffAt: fixture.kickoff_at })}>
+            <Button size="sm" variant={saved ? "secondary" : "outline"} className="shrink-0" onClick={() => toggleSelection({ matchId: fixture.id, market: row.market, selection: row.selection, line: row.line, odds: price, matchLabel: (fixture.home_team?.name || "Home") + " vs " + (fixture.away_team?.name || "Away"), marketLabel: market.display_name, selectionLabel: label, kickoffAt: fixture.kickoff_at, priceSource: "market_reference" })}>
               {saved ? <><Check className="mr-1 h-3.5 w-3.5" />Saved</> : <><Plus className="mr-1 h-3.5 w-3.5" />Add</>}
             </Button>
           </div>;
