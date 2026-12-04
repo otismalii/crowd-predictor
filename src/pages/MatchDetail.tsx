@@ -6,6 +6,7 @@ import SEOHead from "@/components/SEOHead";
 
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import TeamFollowButton from "@/components/teams/TeamFollowButton";
+import MatchPredictionPanel from "@/components/super-logik/MatchPredictionPanel";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity, ArrowLeft, Brain, CalendarDays, Clock, Flag, List, ShieldCheck, Users } from "lucide-react";
@@ -377,16 +378,7 @@ const MatchDetail = () => {
                 </div>
               )}
 
-              {activeTab === "intelligence" && (
-                <div className="rounded-2xl border border-dashed border-border p-8">
-                  <Brain className="mb-3 h-7 w-7 text-primary" />
-                  <h2 className="font-display text-xl font-bold">Match intelligence</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    The current schema does not yet contain a football-specific match intelligence feed. Tactical reports, confirmed injuries and prediction confidence will appear here once their source-backed data contract is deployed. No generated analysis is displayed as fact.
-                  </p>
-                  <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 text-primary" /> Source-backed information only</div>
-                </div>
-              )}
+              {activeTab === "intelligence" && <MatchPredictionPanel fixtureId={fixture.id} />}
 
               {activeTab === "lineups" && (
                 <div className="rounded-2xl border border-dashed border-border p-8">
