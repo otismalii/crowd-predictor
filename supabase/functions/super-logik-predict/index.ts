@@ -102,11 +102,6 @@ Deno.serve(async (req) => {
         .select("id").single();
       if (evidenceError || !evidence) throw evidenceError || new Error("EVIDENCE_WRITE_FAILED");
 
-      const markets = [
-        { market_key: "1x2", probabilities: { home: homeWin, draw, away: awayWin } },
-        { market_key: "over_under_2_5", probabilities: { over: over25, under: 1 - over25 } },
-        { market_key: "btts", probabilities: { yes: bttsYes, no: 1 - bttsYes } },
-      ];
       let published = 0;
       for (const market of markets) {
         const { data: existing } = await admin.from("super_logik_predictions").select("id")
