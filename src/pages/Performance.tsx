@@ -11,9 +11,9 @@ export default function Performance() {
   const query = useQuery({
     queryKey: ["super-logik-performance"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("fn_super_logik_performance");
+      const { data, error } = await supabase.rpc("fn_super_logik_performance");
       if (error) throw error;
-      const row = Array.isArray(data) ? data[0] : data;
+      const row = data?.[0];
       return (row || { resolved_count: 0, accuracy: null, mean_brier_score: null, mean_log_loss: null }) as Metrics;
     },
     staleTime: 60_000,
