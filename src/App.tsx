@@ -15,7 +15,6 @@ import { lazy, Suspense, forwardRef } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import PageLoader from "@/components/PageLoader";
 import { PlayerRoute, AdminRoute } from "@/routes/route-guards";
-import PopIt from "./pages/casino/PopIt";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import { BetSlipProvider } from "@/contexts/BetSlipContext";
 import BetSlipDrawer from "@/components/sportsbook/BetSlipDrawer";
@@ -27,7 +26,7 @@ const MarketAliasRedirect = () => {
 
 
 // Eager loads — critical path
-import Sportsbook from "./pages/Sportsbook";
+import SuperLogikToday from "./pages/SuperLogikToday";
 import Auth from "./pages/Auth";
 
 // Lazy loads — public sportsbook
@@ -126,18 +125,20 @@ const AnimatedRoutes = () => {
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           {/* ========== PUBLIC SPORTSBOOK ========== */}
-          <Route path="/" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
-          <Route path="/sports" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
-          <Route path="/sports/:competitionSlug" element={<AnimatedPage><Sportsbook /></AnimatedPage>} />
+          <Route path="/" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
+          <Route path="/sports" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
+          <Route path="/sports/:competitionSlug" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
           <Route path="/intelligence" element={<AnimatedPage><Intelligence /></AnimatedPage>} />
+          <Route path="/my-slips" element={<AnimatedPage><PlayerRoute><MyBets /></PlayerRoute></AnimatedPage>} />
+          <Route path="/performance" element={<Navigate to="/intelligence" replace />} />
           <Route path="/teams" element={<AnimatedPage><Teams /></AnimatedPage>} />
           <Route path="/my-matches" element={<AnimatedPage><MyMatches /></AnimatedPage>} />
           <Route path="/players" element={<AnimatedPage><Players /></AnimatedPage>} />
           <Route path="/calendar" element={<AnimatedPage><Calendar /></AnimatedPage>} />
           <Route path="/club/:slug" element={<AnimatedPage><ClubDetail /></AnimatedPage>} />
           <Route path="/match/:id" element={<AnimatedPage><MatchDetail /></AnimatedPage>} />
-          <Route path="/crash" element={<AnimatedPage><PopIt /></AnimatedPage>} />
-          <Route path="/casino" element={<Navigate to="/crash" replace />} />
+          <Route path="/crash" element={<Navigate to="/" replace />} />
+          <Route path="/casino" element={<Navigate to="/" replace />} />
           <Route path="/live" element={<Navigate to="/sports?live=1" replace />} />
           <Route path="/dashboard" element={<Navigate to="/my-bets" replace />} />
           <Route path="/activity" element={<Navigate to="/my-bets" replace />} />
