@@ -31,7 +31,7 @@ export default function Navbar() {
       if (active) setIsAdmin(data === true);
     });
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user]);
 
   const handleSignOut = async () => {
     await signOut();
