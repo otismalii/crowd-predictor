@@ -38,6 +38,8 @@ const Players = lazy(() => import("./pages/Players"));
 const Calendar = lazy(() => import("./pages/Calendar"));
 const ClubDetail = lazy(() => import("./pages/ClubDetail"));
 const MyBets = lazy(() => import("./pages/MyBets"));
+const MySlips = lazy(() => import("./pages/MySlips"));
+const Performance = lazy(() => import("./pages/Performance"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Rules = lazy(() => import("./pages/Rules"));
 
@@ -129,8 +131,8 @@ const AnimatedRoutes = () => {
           <Route path="/sports" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
           <Route path="/sports/:competitionSlug" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
           <Route path="/intelligence" element={<AnimatedPage><Intelligence /></AnimatedPage>} />
-          <Route path="/my-slips" element={<AnimatedPage><PlayerRoute><MyBets /></PlayerRoute></AnimatedPage>} />
-          <Route path="/performance" element={<Navigate to="/intelligence" replace />} />
+          <Route path="/my-slips" element={<AnimatedPage><MySlips /></AnimatedPage>} />
+          <Route path="/performance" element={<AnimatedPage><Performance /></AnimatedPage>} />
           <Route path="/teams" element={<AnimatedPage><Teams /></AnimatedPage>} />
           <Route path="/my-matches" element={<AnimatedPage><MyMatches /></AnimatedPage>} />
           <Route path="/players" element={<AnimatedPage><Players /></AnimatedPage>} />
