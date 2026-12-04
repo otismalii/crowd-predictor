@@ -115,8 +115,8 @@ Deno.serve(async (req) => {
           uncertainty: { history_matches: { home: homeForm.length, away: awayForm.length }, calibration: "not_yet_established" },
           status: "published", published_at: new Date().toISOString(),
         });
-        if (insertError) throw insertError;
-        published++;
+        if (insertError && insertError.code !== "23505") throw insertError;
+        if (!insertError) published++;
       }
       results.push({ fixture_id: fixture.id, status: "published", predictions_created: published, model_version: "1.0.0", sample: { home: homeForm.length, away: awayForm.length } });
     } catch (error) {
