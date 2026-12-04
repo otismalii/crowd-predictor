@@ -6,6 +6,7 @@ import { fetchFixtures } from "@/services/sportsbookService";
 import type { Fixture } from "@/types/sportsbook";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import SuperLogikPredictions from "@/components/super-logik/SuperLogikPredictions";
 
 type FixtureFilter = "today" | "live" | "upcoming";
 
@@ -114,6 +115,8 @@ export default function SuperLogikToday() {
               <div className="rounded-2xl border border-dashed border-white/10 px-5 py-12 text-center"><CalendarDays className="mx-auto h-7 w-7 text-white/25" /><p className="mt-3 text-sm font-semibold">No fixtures in this view</p><p className="mt-1 text-xs text-white/40">Try another filter or check back when new fixture data is available.</p></div>}
           </div>
         </section>
+
+        <SuperLogikPredictions fixtures={data || []} />
 
         <section className="mt-9 rounded-2xl border border-primary/15 bg-primary/[.045] p-5 sm:p-6">
           <div className="flex items-start gap-3"><BrainCircuit className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h3 className="text-lg font-bold">Super Logik prediction engine</h3><p className="mt-1 max-w-3xl text-sm leading-6 text-white/55">The fixture desk is connected to canonical match records. Published model predictions, immutable evidence snapshots and calibration metrics will appear here only when their underlying records are available and verified. No placeholder probabilities or invented confidence scores are displayed.</p><Link to="/intelligence" className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Open intelligence desk <ArrowUpRight className="h-3.5 w-3.5" /></Link></div></div>
