@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildPoissonOutcomeProbabilities } from "../../../src/lib/superLogik.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": Deno.env.get("APP_ORIGIN") || "https://betwiseke.vercel.app",
@@ -8,12 +9,6 @@ const corsHeaders = {
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-
-const poisson = (lambda: number, k: number) => {
-  let factorial = 1;
-  for (let i = 2; i <= k; i++) factorial *= i;
-  return Math.exp(-lambda) * Math.pow(lambda, k) / factorial;
-};
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -97,13 +92,8 @@ Deno.serve(async (req) => {
       const lambdaHome = clamp(homeStats.scored * awayStats.conceded / baseline, 0.2, 3.5);
       const lambdaAway = clamp(awayStats.scored * homeStats.conceded / baseline, 0.2, 3.5);
 
-      const scores = Array.from({ length: 9 }, (_, home) => Array.from({ length: 9 }, (_, away) => ({ home, away, probability: poisson(lambdaHome, home) * poisson(lambdaAway, away) }))).flat();
-      const mass = scores.reduce((sum, score) => sum + score.probability, 0);
-      const homeWin = scores.filter((score) => score.home > score.away).reduce((sum, score) => sum + score.probability, 0) / mass;
-      const draw = scores.filter((score) => score.home === score.away).reduce((sum, score) => sum + score.probability, 0) / mass;
-      const awayWin = scores.filter((score) => score.home < score.away).reduce((sum, score) => sum + score.probability, 0) / mass;
-      const over25 = scores.filter((score) => score.home + score.away >= 3).reduce((sum, score) => sum + score.probability, 0) / mass;
-      const bttsYes = scores.filter((score) => score.home > 0 && score.away > 0).reduce((sum, score) => sum + score.probability, 0) / mass;
+      const probabilities = buildPoissonOutcomeProbabilities(lambdaHome, lambdaAway);
+      const markets = Object.entries(probabilities).map(([market_key, distribution]) => ({ market_key, probabilities: distribution }));
 
       const inputSnapshot = { fixture: { id: fixture.id, kickoff_at: fixture.kickoff_at, home_team_id: fixture.home_team_id, away_team_id: fixture.away_team_id }, model: "sl_form_poisson@1.0.0", parameters: { max_history_matches: 10, min_history_matches: 5, score_grid: "0..8", lambda_home: lambdaHome, lambda_away: lambdaAway }, home_history: homeForm, away_history: awayForm };
       const contentHash = await sha256(JSON.stringify(inputSnapshot));
