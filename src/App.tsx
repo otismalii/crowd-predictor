@@ -17,7 +17,6 @@ import PageLoader from "@/components/PageLoader";
 import { PlayerRoute, AdminRoute } from "@/routes/route-guards";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import { BetSlipProvider } from "@/contexts/BetSlipContext";
-import BetSlipDrawer from "@/components/sportsbook/BetSlipDrawer";
 
 const MarketAliasRedirect = () => {
   const { id } = useParams();
@@ -233,7 +232,6 @@ const AnimatedRoutes = () => {
           <Route path="*" element={<AnimatedPage><NotFound /></AnimatedPage>} />
         </Routes>
       </AnimatePresence>
-      {!isAuthPage && !isAdminPage && <BetSlipDrawer />}
       {!isAuthPage && !isAdminPage && <MobileNav />}
       <InstallBanner />
     </>
