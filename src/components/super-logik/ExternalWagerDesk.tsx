@@ -25,18 +25,18 @@ export default function ExternalWagerDesk() {
     queryKey: ["external-wager-records", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("external_wager_records")
+      const { data, error } = await supabase.from("external_wager_records")
         .select("id,bookmaker_name,stake,combined_odds,currency,placed_at,user_reported_result,external_reference")
         .eq("user_id", user!.id).order("placed_at", { ascending: false }).limit(50);
       if (error) throw error;
-      return (data || []) as RecordRow[];
+      return (data || []);
     },
   });
   const save = async () => {
     const amount = Number(stake);
     if (!user || !selections.length || bookmaker.trim().length < 2 || !Number.isFinite(amount) || amount <= 0 || !confirmed) return;
     setSaving(true);
-    const { error } = await (supabase as any).from("external_wager_records").insert({
+    const { error } = await supabase.from("external_wager_records").insert({
       user_id: user.id,
       bookmaker_name: bookmaker.trim(),
       stake: amount,
@@ -54,7 +54,7 @@ export default function ExternalWagerDesk() {
     await client.invalidateQueries({ queryKey: ["external-wager-records", user.id] });
   };
   const updateResult = async (id: string, result: string) => {
-    const { error } = await (supabase as any).from("external_wager_records").update({ user_reported_result: result, reported_at: new Date().toISOString() }).eq("id", id);
+    const { error } = await supabase.from("external_wager_records").update({ user_reported_result: result, reported_at: new Date().toISOString() }).eq("id", id);
     if (error) { toast.error("Could not update your report"); return; }
     await client.invalidateQueries({ queryKey: ["external-wager-records", user?.id] });
   };
