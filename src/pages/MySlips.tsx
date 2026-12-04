@@ -3,6 +3,7 @@ import { ClipboardList, Trash2, ArrowLeft, Info, Copy, Share2 } from "lucide-rea
 import { useBetSlip } from "@/contexts/BetSlipContext";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import ExternalWagerDesk from "@/components/super-logik/ExternalWagerDesk";
 
 export default function MySlips() {
   const { selections, removeSelection, clear } = useBetSlip();
@@ -34,6 +35,7 @@ export default function MySlips() {
       <div className="mt-3 space-y-2">
         {selections.length ? selections.map((item) => <article key={item.matchId + item.market + item.selection} className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[.03] p-4"><div className="min-w-0"><p className="truncate text-sm font-bold">{item.matchLabel}</p><p className="mt-1 text-xs text-white/50">{item.marketLabel} · {item.selectionLabel}</p><p className="mt-1 text-[10px] text-white/35">{new Date(item.kickoffAt).toLocaleString()}</p></div><div className="flex shrink-0 items-center gap-3"><span className="text-right font-mono text-sm font-bold">{item.odds.toFixed(2)}<span className="block text-[9px] font-normal text-white/35">reference</span></span><button aria-label="Remove selection" onClick={() => removeSelection(item.matchId,item.market,item.selection,item.line)} className="rounded-lg p-2 text-white/35 hover:bg-white/5 hover:text-red-300"><Trash2 className="h-4 w-4" /></button></div></article>) : <div className="rounded-2xl border border-dashed border-white/10 py-14 text-center"><ClipboardList className="mx-auto h-8 w-8 text-white/25" /><p className="mt-3 text-sm font-semibold">No saved selections</p><p className="mt-1 text-xs text-white/40">Explore matches and save selections for later review.</p><Link to="/" className="mt-4 inline-flex text-xs font-bold text-primary">Browse fixtures</Link></div>}
       </div>
+      <ExternalWagerDesk />
     </div>
   </main>;
 }
