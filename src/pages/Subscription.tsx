@@ -13,9 +13,9 @@ export default function SubscriptionPage() {
   const plans = useQuery({
     queryKey: ["subscription-plans"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("subscription_plans").select("*").eq("is_public", true).eq("is_active", true).order("amount", { ascending: true });
+      const { data, error } = await supabase.from("subscription_plans").select("*").eq("is_public", true).eq("is_active", true).order("amount", { ascending: true });
       if (error) throw error;
-      return (data || []) as Plan[];
+      return (data || []);
     },
     staleTime: 300_000,
   });
@@ -23,7 +23,7 @@ export default function SubscriptionPage() {
     queryKey: ["my-subscription", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("user_subscriptions")
+      const { data, error } = await supabase.from("user_subscriptions")
         .select("id,status,starts_at,current_period_end,cancel_at_period_end,plan:subscription_plans(*)")
         .eq("user_id", user!.id).order("created_at", { ascending: false }).limit(1);
       if (error) throw error;
