@@ -3847,6 +3847,7 @@ export type Database = {
           round_no: number | null
           seed_hash: string | null
           server_seed: string | null
+          settled_at: string | null
           started_at: string | null
           status: string | null
           total_paid: number | null
@@ -3863,6 +3864,7 @@ export type Database = {
           round_no?: number | null
           seed_hash?: string | null
           server_seed?: never
+          settled_at?: string | null
           started_at?: string | null
           status?: string | null
           total_paid?: number | null
@@ -3878,6 +3880,7 @@ export type Database = {
           round_no?: number | null
           seed_hash?: string | null
           server_seed?: never
+          settled_at?: string | null
           started_at?: string | null
           status?: string | null
           total_paid?: number | null
