@@ -31,7 +31,8 @@ The only approved cross-system capability is SUPER LOGIK retrieving published re
 ## Code-backed capabilities
 
 - Strict runtime validation for the supplied JSON report contract.
-- Evidence provenance and cross-reference validation.
+- Evidence provenance, future-data-leakage and cross-reference validation.
+- Model-versus-market probability consistency checks and validated report builder.
 - Evidence-gated draw-trap and upset candidate detection.
 - Probability-distribution validation.
 - Read-only report-consumer interface for SUPER LOGIK.
