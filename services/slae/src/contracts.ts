@@ -108,6 +108,16 @@ export const SlaeReportSchema = z.object({
   const allEvidence = [...report.draw_intelligence.evidence, ...report.upset_intelligence.evidence];
   const evidenceIds = new Set(allEvidence.map((item) => item.evidence_id));
 
+  for (const item of allEvidence) {
+    if (Date.parse(item.observed_at) > Date.parse(report.published_at)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["published_at"],
+        message: `Evidence ${item.evidence_id} was observed after report publication.`,
+      });
+    }
+  }
+
   for (const finding of report.adversarial_findings) {
     for (const evidenceId of finding.evidence_ids) {
       if (!evidenceIds.has(evidenceId)) {
@@ -191,7 +201,22 @@ export const SlaeReportSchema = z.object({
     ["draw_intelligence", report.draw_intelligence],
     ["upset_intelligence", report.upset_intelligence],
   ] as const) {
-    if (intelligence.verdict === "confirmed") {
+    const hasConfirmedFinding = intelligence.verdict === "confirmed" ||
+      (name === "draw_intelligence" && intelligence.verdict === "dual_threat" &&
+        report.validation.calibration_status === "validated");
+    if (intelligence.verdict !== "unresolved") {
+      const probabilityValue = name === "draw_intelligence"
+        ? report.draw_intelligence.probability
+        : report.upset_intelligence.underdog_win_probability;
+      if (probabilityValue === null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [name],
+          message: "A classified finding requires a model probability.",
+        });
+      }
+    }
+    if (hasConfirmedFinding) {
       if (report.validation.calibration_status !== "validated") {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
