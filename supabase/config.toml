@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.super-logik-predict]
 verify_jwt = true
+
+[functions.super-logik-score]
+verify_jwt = true

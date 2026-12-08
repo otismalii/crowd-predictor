@@ -13,9 +13,9 @@ export default function SubscriptionPage() {
   const plans = useQuery({
     queryKey: ["subscription-plans"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("subscription_plans").select("*").eq("is_public", true).eq("is_active", true).order("amount", { ascending: true });
+      const { data, error } = await supabase.from("subscription_plans").select("*").eq("is_public", true).eq("is_active", true).order("amount", { ascending: true });
       if (error) throw error;
-      return (data || []) as Plan[];
+      return (data || []);
     },
     staleTime: 300_000,
   });
@@ -23,7 +23,7 @@ export default function SubscriptionPage() {
     queryKey: ["my-subscription", user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const { data, error } = await (supabase as any).from("user_subscriptions")
+      const { data, error } = await supabase.from("user_subscriptions")
         .select("id,status,starts_at,current_period_end,cancel_at_period_end,plan:subscription_plans(*)")
         .eq("user_id", user!.id).order("created_at", { ascending: false }).limit(1);
       if (error) throw error;
@@ -37,7 +37,7 @@ export default function SubscriptionPage() {
     {!user ? <section className="mt-7 rounded-2xl border border-border p-6"><h2 className="text-lg font-bold">Sign in to manage your plan</h2><Button asChild className="mt-4"><Link to="/auth">Sign in</Link></Button></section> :
       <section className="mt-7 rounded-2xl border border-border bg-card/50 p-6">
         <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 text-primary" /><div><h2 className="font-bold">Current subscription</h2>
-          {current.isLoading ? <p className="mt-2 text-sm text-muted-foreground">Loading account entitlement…</p> : current.error ? <p className="mt-2 text-sm text-destructive">Subscription status could not be loaded.</p> : current.data ? <><p className="mt-2 text-sm">{current.data.plan?.display_name || "Plan"} · <span className="font-semibold capitalize">{current.data.status.replace(/_/g, " ")}</span></p><p className="mt-1 text-xs text-muted-foreground">{current.data.current_period_end ? "Current period ends " + new Date(current.data.current_period_end).toLocaleDateString() : "No period end recorded"}{current.data.cancel_at_period_end ? " · Cancellation scheduled" : ""}</p></> : <p className="mt-2 text-sm text-muted-foreground">No active subscription record found.</p>}
+          {current.isLoading ? <p className="mt-2 text-sm text-muted-foreground">Loading account entitlement…</p> : current.error ? <p className="mt-2 text-sm text-destructive">Subscription status could not be loaded.</p> : current.data ? <><p className="mt-2 text-sm">{current.data.plan?.display_name || "Plan"} · <span className="font-semibold capitalize">{current.data.status.replace(/_/g, " ")}</span></p><p className="mt-1 text-xs text-muted-foreground">{current.data.current_period_end ? "Current period ends " + new Date(current.data.current_period_end).toLocaleDateString() : "No period end recorded"}{current.data.cancel_at_period_end ? " · Cancellation scheduled" : ""}</p></> : <p className="mt-2 text-sm text-muted-foreground">You're on the default Free tier. No paid subscription is active.</p>}
         </div></div>
       </section>}
     <section className="mt-7"><h2 className="text-xl font-bold">Available plans</h2>

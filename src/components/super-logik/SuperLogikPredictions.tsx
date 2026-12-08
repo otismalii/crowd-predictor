@@ -30,7 +30,7 @@ export default function SuperLogikPredictions({ fixtures }: { fixtures: Fixture[
       if (active) setIsAdmin(data === true);
     });
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user]);
 
   const generate = async () => {
     if (!ids.length || generating) return;
@@ -38,7 +38,8 @@ export default function SuperLogikPredictions({ fixtures }: { fixtures: Fixture[
     const { data, error } = await supabase.functions.invoke("super-logik-predict", { body: { fixture_ids: ids.slice(0, 20) } });
     setGenerating(false);
     if (error) { toast.error("Prediction run failed", { description: error.message }); return; }
-    const published = (data?.results || []).filter((row: any) => row.status === "published").length;
+    const results = (data as { results?: Array<{ status: string }> } | null)?.results || [];
+    const published = results.filter((row) => row.status === "published").length;
     toast.success("Super Logik run completed", { description: published + " fixtures published or refreshed." });
     await queryClient.invalidateQueries({ queryKey: ["super-logik-published"] });
   };
@@ -46,7 +47,7 @@ export default function SuperLogikPredictions({ fixtures }: { fixtures: Fixture[
     queryKey: ["super-logik-published", ids.join(",")],
     enabled: ids.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("super_logik_predictions")
         .select("id,fixture_id,market_key,probabilities,published_at,model:super_logik_models(display_name,version)")
         .in("fixture_id", ids)
@@ -56,7 +57,7 @@ export default function SuperLogikPredictions({ fixtures }: { fixtures: Fixture[
         .order("published_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      return (data || []) as PredictionRow[];
+      return (data || []) as unknown as PredictionRow[];
     },
     staleTime: 30_000,
   });
