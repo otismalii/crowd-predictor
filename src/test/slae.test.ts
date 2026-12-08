@@ -10,6 +10,7 @@ import {
   type AnalysisReadiness,
   type OutcomeProbabilities,
 } from "../../services/slae/src/analysis";
+import { buildSlaeReport } from "../../services/slae/src/report-builder";
 
 const evidence: SlaeEvidence[] = [
   {
@@ -47,7 +48,15 @@ const validReport = () => ({
   research_status: "completed",
   data_quality: { completeness: 0.95, freshness: 300, missing_fields: [] },
   draw_intelligence: { probability: 0.34, trap_class: ["D1"], verdict: "threat", evidence },
-  upset_intelligence: { underdog_win_probability: 0.22, upset_classes: ["U1"], verdict: "threat", evidence },
+  upset_intelligence: { underdog_win_probability: 0.3, upset_classes: ["U1"], verdict: "unresolved", evidence },
+  probability_comparison: {
+    model_1x2: { home: 0.36, draw: 0.34, away: 0.3 },
+    market_1x2: { home: 0.55, draw: 0.25, away: 0.2 },
+    market_favourite: "home",
+    market_underdog: "away",
+    draw_probability_edge: 0.09,
+    underdog_probability_edge: 0.1,
+  },
   adversarial_findings: [{
     finding_id: "finding-1",
     code: "MARKET_ANCHORING",
@@ -88,6 +97,12 @@ describe("SLAE report contract", () => {
   it("rejects findings that reference evidence absent from the report", () => {
     const report = validReport();
     report.adversarial_findings[0].evidence_ids = ["missing-evidence"];
+    expect(safeParseSlaeReport(report).success).toBe(false);
+  });
+
+  it("rejects inconsistent model-market edges and probability mismatches", () => {
+    const report = validReport();
+    report.probability_comparison.draw_probability_edge = 0.2;
     expect(safeParseSlaeReport(report).success).toBe(false);
   });
 
@@ -145,5 +160,36 @@ describe("SLAE adversarial detectors", () => {
     const invalid = { home: 0.5, draw: 0.3, away: 0.3 };
     const valid = { home: 0.4, draw: 0.3, away: 0.3 };
     expect(() => evaluateMajorUpset(invalid, valid, ready())).toThrow();
+  });
+
+  it("builds a report with independent probability comparisons and evidence", () => {
+    const report = buildSlaeReport({
+      reportId: "SLAE-BUILDER-001",
+      fixtureId: "fixture-builder",
+      publishedAt: "2026-12-08T09:00:00Z",
+      modelProbabilities: { home: 0.36, draw: 0.34, away: 0.3 },
+      marketProbabilities: { home: 0.55, draw: 0.25, away: 0.2 },
+      dataQuality: { completeness: 0.95, freshnessSeconds: 300, missingFields: [] },
+      drawEvidence: evidence,
+      upsetEvidence: evidence,
+      drawTrapClasses: ["D1", "D5"],
+      upsetClasses: ["U1"],
+      adversarialFindings: [],
+      modelUncertainty: 0.2,
+      simulationMetadata: {
+        method: "Monte Carlo",
+        runs: 10000,
+        seed: 7,
+        completed_at: "2026-12-08T08:59:00Z",
+        convergence: "passed",
+        assumptions: ["Illustrative deterministic test fixture."],
+      },
+      modelVersion: "slae-screening@1.0.0",
+      calibrationStatus: "unvalidated",
+      limitations: ["Thresholds are not calibrated."],
+    });
+    expect(report.draw_intelligence.verdict).toBe("dual_threat");
+    expect(report.upset_intelligence.verdict).toBe("threat");
+    expect(report.probability_comparison?.draw_probability_edge).toBeCloseTo(0.09);
   });
 });
