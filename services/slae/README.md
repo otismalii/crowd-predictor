@@ -20,6 +20,7 @@ The initial report fields remain compatible with the supplied contract:
 - `data_quality`
 - `draw_intelligence`
 - `upset_intelligence`
+- Optional `probability_comparison` with model and market 1X2 distributions, derived favourite/underdog labels and mathematically checked probability edges
 - `adversarial_findings`
 - `model_uncertainty`
 - `simulation_metadata`
