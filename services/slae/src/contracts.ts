@@ -3,6 +3,20 @@ import { z } from "zod";
 export const SLAE_ENGINE = "SUPER_LOGIK_ADVERSARIAL_ENGINE" as const;
 export const SLAE_ENGINE_VERSION = "1.0.0" as const;
 
+const probability = z.number().min(0).max(1);
+const signedProbabilityEdge = z.number().min(-1).max(1);
+
+export const OutcomeDistributionSchema = z.object({
+  home: probability,
+  draw: probability,
+  away: probability,
+}).strict().superRefine((distribution, ctx) => {
+  const total = distribution.home + distribution.draw + distribution.away;
+  if (Math.abs(total - 1) > 1e-6) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "1X2 probabilities must sum to 1." });
+  }
+});
+
 export const EvidenceDirectionSchema = z.enum(["supports", "contradicts", "context"]);
 export const EvidenceSchema = z.object({
   evidence_id: z.string().min(1).max(160),
@@ -11,22 +25,14 @@ export const EvidenceSchema = z.object({
   source_url: z.string().url().optional(),
   observed_at: z.string().datetime({ offset: true }),
   direction: EvidenceDirectionSchema,
-  relevance: z.number().min(0).max(1),
+  relevance: probability,
 }).strict();
 
 export const DrawTrapClassSchema = z.enum(["D1", "D2", "D3", "D4", "D5", "D6"]);
 export const UpsetClassSchema = z.enum(["U1", "U2", "U3", "U4", "U5", "U6", "U7"]);
-export const ResearchVerdictSchema = z.enum([
-  "unresolved",
-  "false_alarm",
-  "threat",
-  "confirmed",
-  "dual_threat",
-]);
+export const ResearchVerdictSchema = z.enum(["unresolved", "false_alarm", "threat", "confirmed", "dual_threat"]);
 export const ResearchStatusSchema = z.enum(["queued", "researching", "completed", "partial", "failed"]);
 export const CalibrationStatusSchema = z.enum(["unvalidated", "in_progress", "validated", "rejected"]);
-
-const probability = z.number().min(0).max(1);
 
 export const DataQualitySchema = z.object({
   completeness: probability.nullable(),
@@ -47,6 +53,15 @@ export const UpsetIntelligenceSchema = z.object({
   upset_classes: z.array(UpsetClassSchema).max(7),
   verdict: ResearchVerdictSchema,
   evidence: z.array(EvidenceSchema).max(100),
+}).strict();
+
+export const ProbabilityComparisonSchema = z.object({
+  model_1x2: OutcomeDistributionSchema,
+  market_1x2: OutcomeDistributionSchema,
+  market_favourite: z.enum(["home", "away"]).nullable(),
+  market_underdog: z.enum(["home", "away"]).nullable(),
+  draw_probability_edge: signedProbabilityEdge,
+  underdog_probability_edge: signedProbabilityEdge.nullable(),
 }).strict();
 
 export const AdversarialFindingSchema = z.object({
@@ -83,16 +98,14 @@ export const SlaeReportSchema = z.object({
   data_quality: DataQualitySchema,
   draw_intelligence: DrawIntelligenceSchema,
   upset_intelligence: UpsetIntelligenceSchema,
+  probability_comparison: ProbabilityComparisonSchema.optional(),
   adversarial_findings: z.array(AdversarialFindingSchema).max(250),
   model_uncertainty: probability.nullable(),
   simulation_metadata: SimulationMetadataSchema,
   validation: ValidationSchema,
   limitations: z.array(z.string().min(1).max(2000)).max(100),
 }).strict().superRefine((report, ctx) => {
-  const allEvidence = [
-    ...report.draw_intelligence.evidence,
-    ...report.upset_intelligence.evidence,
-  ];
+  const allEvidence = [...report.draw_intelligence.evidence, ...report.upset_intelligence.evidence];
   const evidenceIds = new Set(allEvidence.map((item) => item.evidence_id));
 
   for (const finding of report.adversarial_findings) {
@@ -104,6 +117,66 @@ export const SlaeReportSchema = z.object({
           message: `Finding ${finding.finding_id} references missing evidence ${evidenceId}.`,
         });
       }
+    }
+  }
+
+  const verdicts = [report.draw_intelligence.verdict, report.upset_intelligence.verdict];
+  if (verdicts.some((verdict) => verdict !== "unresolved") && !report.probability_comparison) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["probability_comparison"],
+      message: "A classified draw or upset verdict requires model-versus-market probability comparison.",
+    });
+  }
+
+  const comparison = report.probability_comparison;
+  if (comparison) {
+    const { model_1x2: model, market_1x2: market } = comparison;
+    const expectedFavourite = market.home === market.away ? null : market.home > market.away ? "home" : "away";
+    const expectedUnderdog = market.home === market.away ? null : market.home < market.away ? "home" : "away";
+    if (comparison.market_favourite !== expectedFavourite || comparison.market_underdog !== expectedUnderdog) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["probability_comparison"],
+        message: "Market favourite and underdog labels must match the supplied market probabilities.",
+      });
+    }
+    if (Math.abs(comparison.draw_probability_edge - (model.draw - market.draw)) > 1e-6) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["probability_comparison", "draw_probability_edge"],
+        message: "Draw edge must equal model draw probability minus market draw probability.",
+      });
+    }
+    const expectedUnderdogEdge = expectedUnderdog ? model[expectedUnderdog] - market[expectedUnderdog] : null;
+    if (
+      expectedUnderdogEdge === null
+        ? comparison.underdog_probability_edge !== null
+        : comparison.underdog_probability_edge === null ||
+          Math.abs(comparison.underdog_probability_edge - expectedUnderdogEdge) > 1e-6
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["probability_comparison", "underdog_probability_edge"],
+        message: "Underdog edge must equal model underdog probability minus market underdog probability.",
+      });
+    }
+    if (report.draw_intelligence.probability !== null &&
+        Math.abs(report.draw_intelligence.probability - model.draw) > 1e-6) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["draw_intelligence", "probability"],
+        message: "Draw probability must match the model 1X2 distribution.",
+      });
+    }
+    if (report.upset_intelligence.underdog_win_probability !== null &&
+        expectedUnderdog !== null &&
+        Math.abs(report.upset_intelligence.underdog_win_probability - model[expectedUnderdog]) > 1e-6) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["upset_intelligence", "underdog_win_probability"],
+        message: "Underdog probability must match the model 1X2 distribution for the market underdog.",
+      });
     }
   }
 
@@ -136,11 +209,13 @@ export const SlaeReportSchema = z.object({
     }
   }
 
-  if (report.research_status === "completed" && report.published_at.length === 0) {
+  if (report.draw_intelligence.verdict === "dual_threat" &&
+      report.upset_intelligence.verdict !== "threat" &&
+      report.upset_intelligence.verdict !== "confirmed") {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ["published_at"],
-      message: "Completed reports require a publication timestamp.",
+      path: ["draw_intelligence", "verdict"],
+      message: "A dual-threat draw verdict requires a simultaneous upset threat.",
     });
   }
 });
