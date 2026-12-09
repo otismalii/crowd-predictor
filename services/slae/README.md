@@ -10,61 +10,55 @@ SLAE is an independent research engine for football draw-trap detection, major-u
 - SUPER LOGIK may consume published reports through the read-only `PublishedReportReader` interface.
 - The consumer interface has no create, update or delete methods.
 - A production deployment must use a separately provisioned database and credentials. The existing Betwise/Supabase project is not an approved SLAE persistence target.
-- This package currently contains the validated report contract, evidence-gated detection primitives and read-only consumer interface. It does not claim to include a live data provider, persistent report store, deployed API, trained model or calibrated predictions.
+- This branch contains deterministic, evidence-backed research functions and a versioned report contract. It does not contain live provider ingestion, production persistence, a deployed API, trained predictive models or calibrated probabilities.
 
-## Report contract
+## Research pipeline
 
-The initial report fields remain compatible with the supplied contract:
+`assessMatchResearch` composes five independent analytical areas:
 
-- `engine`, `engine_version`, `report_id`, `fixture_id`, `published_at`, `research_status`
-- `data_quality`
-- `draw_intelligence`
-- `upset_intelligence`
-- Optional `probability_comparison` with model and market 1X2 distributions, derived favourite/underdog labels and mathematically checked probability edges
-- `adversarial_findings`
-- `model_uncertainty`
-- `simulation_metadata`
-- `validation`
-- `limitations`
+1. **League intelligence:** season/competition-specific scoring, draw and away-win environment; current-season home/away splits; venue-specific team performance and opponent-adjusted form.
+2. **Player intelligence:** role-adjusted per-90 contribution, minutes/sample sufficiency, expected minutes and availability. Player performance is evaluated in the competition/season supplied by the source.
+3. **Tactical matchup intelligence:** explicit strength-versus-weakness interactions: transition threat versus high-line vulnerability, press resistance versus pressing vulnerability, wide attack versus wide-defence vulnerability, set pieces versus set-piece defence, and low-block penetration.
+4. **Head-to-head intelligence:** only pre-kickoff meetings; maximum ten most recent; recency decay, competition relevance, manager continuity and core-squad continuity reduce stale-history influence.
+5. **Match pathway reasoning:** emits separately labelled draw-threat, away-upset-threat and home-favourite-fragility research indices plus human-readable evidence arguments.
 
-Hardening rules:
+The indices are heuristic research scores, **not match probabilities**. They do not replace a separately validated 1X2 probability model. Thresholds and role-normalisation ranges require league-stratified historical calibration before any production use.
 
-1. Unknown properties are rejected.
-2. Probabilities and completeness must be within [0, 1].
-3. Freshness is the age, in seconds, of the stalest critical input.
-4. Evidence must have stable IDs, source provenance, observation timestamps, direction and relevance.
-5. Adversarial findings may reference only evidence included in the report.
-6. A `confirmed` draw or upset verdict requires a validated model, at least 80% data completeness, no missing fields, critical inputs no older than 24 hours and at least two evidence records.
-7. Unvalidated models may emit `threat`, never `confirmed`.
-8. Missing or stale evidence yields `unresolved`, not a fabricated negative finding.
+## Evidence and leakage controls
 
-## Detection semantics
+- Each metric carries sample size and evidence IDs.
+- Source records carry source identity, URL, observation time, data-through time and confidence.
+- Research refuses to classify when source evidence is future-dated relative to kickoff, or when team/league competition or season identifiers conflict.
+- H2H matches after kickoff are excluded.
+- Small samples and missing metrics are returned as limitations, not silently imputed.
+- Published match-research arguments must reference evidence included in the enclosing SLAE report.
+- A report cannot claim confirmed draw/upset status without validated model calibration and the existing completeness/freshness gates.
 
-The default detector thresholds are research heuristics, not calibrated probabilities:
+## Existing detector semantics
+
+The probability-based DTI/MUI screening thresholds remain research heuristics, not calibrated probabilities:
 
 - Draw candidate: model draw probability at least 0.28, at least 0.04 above the market baseline, and a market favourite whose model win probability is lower than the market baseline.
 - Major-upset candidate: the market underdog has model win probability at least 0.18 and at least 0.08 above the market baseline.
-- Both detectors require minimum evidence and data-quality gates.
-- A candidate from an unvalidated model is reported as `threat`. It is not a confirmed trap or upset.
+- Missing/stale evidence yields `unresolved`; unvalidated models may emit `threat`, never `confirmed`.
 
-Thresholds must be frozen per model version, backtested chronologically and calibrated out of sample before production use.
+## Report contract
+
+The original report contract remains compatible. Optional `match_research` now carries the league/player/tactical/H2H evidence argument and the four non-probability research indices. The published report remains versioned and immutable. SUPER LOGIK remains a read-only consumer.
 
 ## Run checks
-
-From the repository root:
 
 ```sh
 npm run test -- --run
 npx tsc --noEmit -p services/slae/tsconfig.json
 ```
 
-## Not implemented yet
+## Not implemented / not claimed
 
-- Independent fixture/results/odds ingestion adapters.
-- Independent PostgreSQL provisioning and migrations.
-- Append-only report publication service and report signing.
-- Read-only authenticated HTTP API.
-- Historical draw/upset backtest datasets and calibration.
-- Production monitoring, source freshness SLAs and operational runbooks.
+- Live provider adapters or guaranteed coverage across leagues.
+- Independent PostgreSQL provisioning, migrations or append-only production persistence.
+- Authenticated report API deployment.
+- Historical league/player/tactical/H2H training datasets and out-of-sample calibration.
+- Production monitoring, source SLAs, data licensing validation or operational runbooks.
 
-These are explicit deployment gates, not implied capabilities.
+These remain explicit gates. No model is described as calibrated, profitable or production-ready until chronological out-of-sample validation passes.
