@@ -74,7 +74,7 @@ export const AdversarialFindingSchema = z.object({
 }).strict();
 
 export const ResearchIndexSchema = z.object({
-  value: probability.nullable(),
+  value: z.number().min(0).max(100).nullable(),
   label: z.enum(["low", "moderate", "elevated", "high", "unresolved"]),
   is_probability: z.literal(false),
 }).strict();
