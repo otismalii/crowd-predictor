@@ -5,7 +5,7 @@ import { assessPlayerGroup } from "../../services/slae/src/player-intelligence";
 import { assessTacticalMatchup } from "../../services/slae/src/tactical-intelligence";
 import { assessMatchResearch } from "../../services/slae/src/match-reasoner";
 import { buildSlaeReport } from "../../services/slae/src/report-builder";
-import type { HeadToHeadRecord, LeagueProfile, PlayerPerformance, TacticalProfile, TeamLeagueProfile } from "../../services/slae/src/research-types";
+import type { HeadToHeadRecord, LeagueProfile, PlayerLeagueBenchmark, PlayerPerformance, TacticalProfile, TeamLeagueProfile } from "../../services/slae/src/research-types";
 
 const metric = (value: number | null, sampleSize = 12) => ({ value, sampleSize, evidenceIds: ["source-1", "source-2"] });
 const venue = (xgFor: number, xgAgainst: number) => ({
@@ -30,6 +30,15 @@ const tactics = (teamId: string, overrides: Partial<TacticalProfile> = {}): Tact
   pressingVulnerability: 0.3, setPieceDefenceVulnerability: 0.3,
   evidenceIds: ["source-1"], ...overrides,
 });
+const benchmark = (role: PlayerLeagueBenchmark["role"]): PlayerLeagueBenchmark => ({
+  competitionId: "league-a", season: "2026", role, playerSampleSize: 24,
+  metrics: {
+    npxgPer90: { p10: 0.1, p50: 0.4, p90: 0.8, sampleSize: 24, evidenceIds: ["source-1"] },
+    chancesCreatedPer90: { p10: 0.2, p50: 1, p90: 2, sampleSize: 24, evidenceIds: ["source-2"] },
+    aerialDuelWinRate: { p10: 0.3, p50: 0.5, p90: 0.8, sampleSize: 24, evidenceIds: ["source-1"] },
+  }, evidenceIds: ["source-1", "source-2"],
+});
+const playerBenchmarks = [benchmark("ST")];
 const player = (playerId: string, teamId: string, overrides: Partial<PlayerPerformance> = {}): PlayerPerformance => ({
   playerId, playerName: playerId, teamId, competitionId: "league-a", season: "2026",
   role: "ST", minutesPlayed: 900, expectedMinutes: 80, availability: "available",
@@ -60,7 +69,7 @@ describe("SLAE league-specific intelligence", () => {
       player("starter", "home", { npxgPer90: 0.7 }),
       player("injured", "home", { availability: "out", npxgPer90: 0.7 }),
       player("tiny-sample", "home", { minutesPlayed: 60 }),
-    ], "home");
+    ], "home", playerBenchmarks);
     expect(result.missingCorePlayers).toContain("injured");
     expect(result.limitations).toContain("LOW_PLAYER_SAMPLE:tiny-sample");
   });
@@ -94,7 +103,7 @@ describe("SLAE league-specific intelligence", () => {
     const result = assessMatchResearch({
       fixtureId: "fixture-1", kickoffAt: "2026-12-20T00:00:00Z",
       competitionId: "league-a", season: "2026", homeTeam: home, awayTeam: away,
-      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away", { npxgPer90: 0.8 })],
+      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away", { npxgPer90: 0.8 })], playerBenchmarks,
       homeTactics: tactics("home", { highLineVulnerability: 0.8 }),
       awayTactics: tactics("away", { transitionThreat: 0.9 }),
       headToHead: [], sources,
@@ -110,7 +119,7 @@ describe("SLAE league-specific intelligence", () => {
     const result = assessMatchResearch({
       fixtureId: "fixture-future", kickoffAt: "2026-12-20T00:00:00Z",
       competitionId: "league-a", season: "2026", homeTeam: home, awayTeam: away,
-      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away")],
+      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away")], playerBenchmarks,
       homeTactics: tactics("home"), awayTactics: tactics("away"),
       headToHead: [], sources: [{ ...sources[0], dataThrough: "2026-12-21T00:00:00Z" }],
     });
@@ -124,7 +133,7 @@ describe("SLAE league-specific intelligence", () => {
     const assessment = assessMatchResearch({
       fixtureId: "fixture-report", kickoffAt: "2026-12-20T00:00:00Z",
       competitionId: "league-a", season: "2026", homeTeam: home, awayTeam: away,
-      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away", { npxgPer90: 0.8 })],
+      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away", { npxgPer90: 0.8 })], playerBenchmarks,
       homeTactics: tactics("home", { highLineVulnerability: 0.8 }),
       awayTactics: tactics("away", { transitionThreat: 0.9 }),
       headToHead: [], sources,
@@ -157,7 +166,7 @@ describe("SLAE league-specific intelligence", () => {
     const result = assessMatchResearch({
       fixtureId: "fixture-player-mismatch", kickoffAt: "2026-12-20T00:00:00Z",
       competitionId: "league-a", season: "2026", homeTeam: home, awayTeam: away,
-      league, homePlayers: [player("misassigned", "different-team")], awayPlayers: [],
+      league, homePlayers: [player("misassigned", "different-team")], awayPlayers: [], playerBenchmarks,
       homeTactics: tactics("home"), awayTactics: tactics("away"),
       headToHead: [], sources,
     });
