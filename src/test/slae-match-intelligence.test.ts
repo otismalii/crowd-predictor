@@ -7,7 +7,7 @@ import { assessMatchResearch } from "../../services/slae/src/match-reasoner";
 import { buildSlaeReport } from "../../services/slae/src/report-builder";
 import type { HeadToHeadRecord, LeagueProfile, PlayerPerformance, TacticalProfile, TeamLeagueProfile } from "../../services/slae/src/research-types";
 
-const metric = (value: number | null, sampleSize = 12) => ({ value, sampleSize, evidenceIds: ["source-1"] });
+const metric = (value: number | null, sampleSize = 12) => ({ value, sampleSize, evidenceIds: ["source-1", "source-2"] });
 const venue = (xgFor: number, xgAgainst: number) => ({
   matches: 12, pointsPerMatch: metric(1.7), goalsForPerMatch: metric(1.5),
   goalsAgainstPerMatch: metric(1.1), xgForPerMatch: metric(xgFor),
@@ -42,8 +42,10 @@ const league: LeagueProfile = {
   homeWinRate: metric(0.46, 120), awayWinRate: metric(0.27, 120),
   homeAdvantagePointsPerMatch: metric(0.3, 120),
 };
-const sources = [{ evidenceId: "source-1", sourceName: "Independent provider", sourceUrl: "https://example.com",
-  observedAt: "2026-12-01T00:00:00Z", dataThrough: "2026-12-01T00:00:00Z", confidence: 0.9 }];
+const sources = [
+  { evidenceId: "source-1", sourceName: "Independent provider A", sourceUrl: "https://example.com/a", observedAt: "2026-12-01T00:00:00Z", dataThrough: "2026-12-01T00:00:00Z", confidence: 0.9 },
+  { evidenceId: "source-2", sourceName: "Independent provider B", sourceUrl: "https://example.com/b", observedAt: "2026-12-01T00:00:00Z", dataThrough: "2026-12-01T00:00:00Z", confidence: 0.85 },
+];
 
 describe("SLAE league-specific intelligence", () => {
   it("uses venue-specific metrics rather than overall team form", () => {
@@ -127,11 +129,10 @@ describe("SLAE league-specific intelligence", () => {
       awayTactics: tactics("away", { transitionThreat: 0.9 }),
       headToHead: [], sources,
     });
-    const reportEvidence = [{
-      evidence_id: "source-1", claim: "Competition and fixture evidence captured before kickoff.",
-      source: "Independent provider", source_url: "https://example.com",
-      observed_at: "2026-12-01T00:00:00Z", direction: "supports" as const, relevance: 0.9,
-    }];
+    const reportEvidence = [
+      { evidence_id: "source-1", claim: "Competition and fixture evidence captured before kickoff.", source: "Independent provider A", source_url: "https://example.com/a", observed_at: "2026-12-01T00:00:00Z", direction: "supports" as const, relevance: 0.9 },
+      { evidence_id: "source-2", claim: "Independent second source corroborates the match evidence.", source: "Independent provider B", source_url: "https://example.com/b", observed_at: "2026-12-01T00:00:00Z", direction: "supports" as const, relevance: 0.85 },
+    ];
     const report = buildSlaeReport({
       reportId: "SLAE-RESEARCH-001", fixtureId: "fixture-report",
       publishedAt: "2026-12-20T00:00:00Z",
