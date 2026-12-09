@@ -13,6 +13,7 @@ import {
   type AnalysisQuality,
   type OutcomeProbabilities,
 } from "./analysis";
+import type { MatchResearchAssessment } from "./research-types";
 
 export type BuildSlaeReportInput = Readonly<{
   reportId: string;
@@ -31,12 +32,9 @@ export type BuildSlaeReportInput = Readonly<{
   modelVersion: string | null;
   calibrationStatus: SlaeReport["validation"]["calibration_status"];
   limitations: readonly string[];
+  matchResearch?: MatchResearchAssessment;
 }>;
 
-/**
- * Builds a report only from independently supplied SLAE inputs.
- * This function has no LOGIK client, database client, network adapter or write-back path.
- */
 export function buildSlaeReport(input: BuildSlaeReportInput): SlaeReport {
   const readiness = {
     quality: input.dataQuality,
@@ -45,23 +43,53 @@ export function buildSlaeReport(input: BuildSlaeReportInput): SlaeReport {
   };
 
   const draw = evaluateDrawTrap(input.modelProbabilities, input.marketProbabilities, {
-    ...readiness,
-    evidence: input.drawEvidence,
+    ...readiness, evidence: input.drawEvidence,
   });
   const upset = evaluateMajorUpset(input.modelProbabilities, input.marketProbabilities, {
-    ...readiness,
-    evidence: input.upsetEvidence,
+    ...readiness, evidence: input.upsetEvidence,
   });
 
   const bothThreats = (draw.verdict === "threat" || draw.verdict === "confirmed") &&
     (upset.verdict === "threat" || upset.verdict === "confirmed");
   const drawVerdict = bothThreats ? "dual_threat" : draw.verdict;
   const marketFavourite = input.marketProbabilities.home === input.marketProbabilities.away
-    ? null
-    : input.marketProbabilities.home > input.marketProbabilities.away ? "home" : "away";
+    ? null : input.marketProbabilities.home > input.marketProbabilities.away ? "home" : "away";
   const marketUnderdog = input.marketProbabilities.home === input.marketProbabilities.away
-    ? null
-    : input.marketProbabilities.home < input.marketProbabilities.away ? "home" : "away";
+    ? null : input.marketProbabilities.home < input.marketProbabilities.away ? "home" : "away";
+  const matchResearch = input.matchResearch ? {
+    fixture_id: input.matchResearch.fixtureId,
+    generated_at: input.matchResearch.generatedAt,
+    competition_id: input.matchResearch.competitionId,
+    season: input.matchResearch.season,
+    draw_threat: {
+      value: input.matchResearch.drawThreat.value,
+      label: input.matchResearch.drawThreat.label,
+      is_probability: false as const,
+    },
+    away_upset_threat: {
+      value: input.matchResearch.awayUpsetThreat.value,
+      label: input.matchResearch.awayUpsetThreat.label,
+      is_probability: false as const,
+    },
+    home_favourite_fragility: {
+      value: input.matchResearch.homeFavouriteFragility.value,
+      label: input.matchResearch.homeFavouriteFragility.label,
+      is_probability: false as const,
+    },
+    evidence_quality: {
+      value: input.matchResearch.evidenceQuality.value,
+      label: input.matchResearch.evidenceQuality.label,
+      is_probability: false as const,
+    },
+    arguments: input.matchResearch.arguments.map((argument) => ({
+      code: argument.code, title: argument.title, argument: argument.argument,
+      direction: argument.direction, strength: argument.strength,
+      evidence_ids: [...argument.evidenceIds],
+    })),
+    missing_evidence: [...input.matchResearch.missingEvidence],
+    limitations: [...input.matchResearch.limitations],
+    research_status: input.matchResearch.researchStatus,
+  } : undefined;
 
   const rawReport = {
     engine: SLAE_ENGINE,
@@ -94,16 +122,13 @@ export function buildSlaeReport(input: BuildSlaeReportInput): SlaeReport {
       market_underdog: marketUnderdog,
       draw_probability_edge: input.modelProbabilities.draw - input.marketProbabilities.draw,
       underdog_probability_edge: marketUnderdog
-        ? input.modelProbabilities[marketUnderdog] - input.marketProbabilities[marketUnderdog]
-        : null,
+        ? input.modelProbabilities[marketUnderdog] - input.marketProbabilities[marketUnderdog] : null,
     },
+    ...(matchResearch ? { match_research: matchResearch } : {}),
     adversarial_findings: input.adversarialFindings,
     model_uncertainty: input.modelUncertainty,
     simulation_metadata: input.simulationMetadata,
-    validation: {
-      model_version: input.modelVersion,
-      calibration_status: input.calibrationStatus,
-    },
+    validation: { model_version: input.modelVersion, calibration_status: input.calibrationStatus },
     limitations: [...input.limitations, ...draw.limitations, ...upset.limitations],
   };
 
