@@ -23,6 +23,33 @@ const index = (value: number | null): ResearchIndex => Object.freeze({
 });
 
 export function assessMatchResearch(input: MatchResearchInput): MatchResearchAssessment {
+  const kickoffMs = Date.parse(input.kickoffAt);
+  if (!Number.isFinite(kickoffMs)) throw new Error("INVALID_KICKOFF_TIMESTAMP");
+
+  const contextMismatches: string[] = [];
+  if (input.league.competitionId !== input.competitionId ||
+      input.homeTeam.competitionId !== input.competitionId ||
+      input.awayTeam.competitionId !== input.competitionId) {
+    contextMismatches.push("COMPETITION_CONTEXT_MISMATCH");
+  }
+  if (input.league.season !== input.season ||
+      input.homeTeam.season !== input.season ||
+      input.awayTeam.season !== input.season) {
+    contextMismatches.push("SEASON_CONTEXT_MISMATCH");
+  }
+  if (input.homeTeam.teamId === input.awayTeam.teamId) contextMismatches.push("FIXTURE_TEAM_IDS_MUST_DIFFER");
+  if (contextMismatches.length) {
+    return Object.freeze({
+      fixtureId: input.fixtureId, generatedAt: new Date().toISOString(),
+      competitionId: input.competitionId, season: input.season,
+      drawThreat: index(null), awayUpsetThreat: index(null),
+      homeFavouriteFragility: index(null), evidenceQuality: index(null),
+      arguments: Object.freeze([]), missingEvidence: Object.freeze(contextMismatches),
+      limitations: Object.freeze(["TEAM_AND_LEAGUE_PROFILES_MUST_MATCH_FIXTURE_COMPETITION_AND_SEASON"]),
+      researchStatus: "unresolved",
+    });
+  }
+
   const league = assessLeagueContext(input.league);
   const homeVenue = assessTeamVenuePerformance(input.homeTeam, "home");
   const awayVenue = assessTeamVenuePerformance(input.awayTeam, "away");
@@ -119,8 +146,7 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   const balanceIndex = homeVenue.performanceIndex === null || awayVenue.performanceIndex === null
     ? null : 100 - Math.abs(homeVenue.performanceIndex - awayVenue.performanceIndex);
   const drawIndex = mean([
-    league.drawEnvironment,
-    balanceIndex,
+    league.drawEnvironment, balanceIndex,
     tactics.drawEquilibrium === null ? null : tactics.drawEquilibrium * 100,
     h2h.weightedDrawRate === null || h2h.relevanceIndex === null ? null : h2h.weightedDrawRate * h2h.relevanceIndex * 100,
   ]);
@@ -144,7 +170,15 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
     ...players.evidenceIds, ...tactics.evidenceIds, ...h2h.evidenceIds,
     ...homeOpponentAdjusted.evidenceIds, ...awayOpponentAdjusted.evidenceIds,
   ]);
-  const sourcedEvidence = input.sources.filter((source) => allEvidenceIds.has(source.evidenceId));
+  const referencedSources = input.sources.filter((source) => allEvidenceIds.has(source.evidenceId));
+  const futureOrInvalidSources = referencedSources.filter((source) => {
+    const observedAt = Date.parse(source.observedAt);
+    const dataThrough = Date.parse(source.dataThrough);
+    return !Number.isFinite(observedAt) || !Number.isFinite(dataThrough) ||
+      observedAt > kickoffMs || dataThrough > kickoffMs ||
+      !Number.isFinite(source.confidence) || source.confidence < 0 || source.confidence > 1;
+  });
+  const sourcedEvidence = referencedSources.filter((source) => !futureOrInvalidSources.includes(source));
   const uniqueSources = new Set(sourcedEvidence.map((source) => source.sourceName));
   const evidenceQuality = sourcedEvidence.length
     ? clamp((sourcedEvidence.reduce((sum, source) => sum + source.confidence, 0) / sourcedEvidence.length) * 70 +
@@ -156,14 +190,17 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
     ...homeVenue.limitations, ...awayVenue.limitations,
     ...players.limitations, ...tactics.limitations, ...h2h.limitations,
     ...(sourcedEvidence.length < 2 ? ["FEWER_THAN_TWO_MATCHED_SOURCE_RECORDS"] : []),
+    ...(futureOrInvalidSources.length ? ["FUTURE_DATED_OR_INVALID_SOURCE_EVIDENCE_EXCLUDED"] : []),
+    ...(allEvidenceIds.size > sourcedEvidence.length + futureOrInvalidSources.length ? ["EVIDENCE_PROVENANCE_RECORD_MISSING"] : []),
   ];
   const limitations = [
     "THREAT_INDICES_ARE_HEURISTIC_RESEARCH_SCORES_NOT_CALIBRATED_MATCH_PROBABILITIES",
     "NO_POST_KICKOFF_OR_FUTURE_DATED_EVIDENCE_MAY_BE_USED",
     "TACTICAL_FEATURES_REQUIRE_SOURCE_VALIDATION_AND_ROLE_CONTEXT",
     "H2H_IS_DISCOUNTED_FOR_RECENCY_COMPETITION_AND_PERSONNEL_CONTINUITY",
+    "PLAYER_IMPACT_SCALES_ARE_ROLE_NORMALIZED_HEURISTICS_PENDING_LEAGUE_CALIBRATION",
   ];
-  const researchStatus = sourcedEvidence.length < 2 || missingEvidence.length >= 8
+  const researchStatus = futureOrInvalidSources.length > 0 || sourcedEvidence.length < 2 || missingEvidence.length >= 8
     ? "unresolved" : missingEvidence.length ? "partial" : "researchable";
 
   return Object.freeze({
