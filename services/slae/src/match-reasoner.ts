@@ -183,7 +183,7 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   const missingEvidence = [
     ...league.limitations, ...homeVenue.limitations, ...awayVenue.limitations,
     ...players.limitations, ...tactics.limitations, ...h2h.limitations,
-    ...(sourcedEvidence.length < 2 ? ["FEWER_THAN_TWO_MATCHED_SOURCE_RECORDS"] : []),
+    ...(uniqueSources.size < 2 ? ["FEWER_THAN_TWO_INDEPENDENT_SOURCE_PROVIDERS"] : []),
     ...(futureOrInvalidSources.length ? ["FUTURE_DATED_OR_INVALID_SOURCE_EVIDENCE_EXCLUDED"] : []),
     ...(allEvidenceIds.size > sourcedEvidence.length + futureOrInvalidSources.length
       ? ["EVIDENCE_PROVENANCE_RECORD_MISSING"] : []),
@@ -195,7 +195,7 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
     "H2H_IS_DISCOUNTED_FOR_RECENCY_COMPETITION_AND_PERSONNEL_CONTINUITY",
     "PLAYER_IMPACT_SCALES_ARE_ROLE_NORMALIZED_HEURISTICS_PENDING_LEAGUE_CALIBRATION",
   ];
-  const researchStatus = futureOrInvalidSources.length > 0 || sourcedEvidence.length < 2 || missingEvidence.length >= 8
+  const researchStatus = futureOrInvalidSources.length > 0 || uniqueSources.size < 2 || missingEvidence.length >= 8
     ? "unresolved" : missingEvidence.length ? "partial" : "researchable";
 
   return Object.freeze({
