@@ -24,7 +24,7 @@ The only approved cross-system capability is SUPER LOGIK retrieving published re
 
 1. **League Intelligence Engine (LIE):** competition/season scoring environment, draw rate, home advantage, away-win environment and league style context.
 2. **Team Performance Intelligence (TPI):** venue-specific home/away performance, xG, goals, big chances, clean sheets, transition shots, set-piece xG, opponent strength and recent form.
-3. **Player Intelligence Engine (PIE):** role-adjusted per-90 metrics, minutes, expected minutes, availability, and position-specific contribution profiles.
+3. **Player Intelligence Engine (PIE):** role-adjusted per-90 metrics normalized against competition/season/role-specific p10/p50/p90 player distributions, minutes, expected minutes, availability, and position-specific contribution profiles.
 4. **Tactical Matchup Intelligence (TMI):** strength-versus-weakness interactions, including away transition versus home high line, press resistance versus pressing vulnerability, wide attack versus wide defence, set pieces versus set-piece defence, and low-block penetration.
 5. **Head-to-Head Intelligence (H2HI):** pre-kickoff meetings only, recency decay, competition relevance, manager continuity and core-squad continuity.
 6. **Match Pathway Reasoner (MPR):** separate draw threat, away-upset threat and home-favourite fragility indices; publishes explicit supporting arguments and evidence IDs.
