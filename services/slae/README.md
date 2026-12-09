@@ -17,7 +17,7 @@ SLAE is an independent research engine for football draw-trap detection, major-u
 `assessMatchResearch` composes five independent analytical areas:
 
 1. **League intelligence:** season/competition-specific scoring, draw and away-win environment; current-season home/away splits; venue-specific team performance and opponent-adjusted form.
-2. **Player intelligence:** role-adjusted per-90 contribution, minutes/sample sufficiency, expected minutes and availability. Player performance is evaluated in the competition/season supplied by the source.
+2. **Player intelligence:** role-adjusted per-90 contribution ranked against p10/p50/p90 peer distributions for the same competition, season and role, with minutes/sample sufficiency, expected minutes and availability adjustments. Missing or undersized league-role benchmarks are surfaced rather than replaced with cross-league assumptions.
 3. **Tactical matchup intelligence:** explicit strength-versus-weakness interactions: transition threat versus high-line vulnerability, press resistance versus pressing vulnerability, wide attack versus wide-defence vulnerability, set pieces versus set-piece defence, and low-block penetration.
 4. **Head-to-head intelligence:** only pre-kickoff meetings; maximum ten most recent; recency decay, competition relevance, manager continuity and core-squad continuity reduce stale-history influence.
 5. **Match pathway reasoning:** emits separately labelled draw-threat, away-upset-threat and home-favourite-fragility research indices plus human-readable evidence arguments.
