@@ -1,62 +1,71 @@
 # SUPER LOGIK ADVERSARIAL ENGINE (SLAE)
 
-**Architecture version:** 1.0.0  
-**Status:** Initial code-backed contract and detector primitives; research service not deployed.  
+**Architecture version:** 1.1.0  
+**Status:** Independent research core expanded; live ingestion, persistence, API deployment and predictive calibration remain unimplemented.  
 **Repository:** `otismalii/crowd-predictor`
 
 ## Mandate
 
-Independently investigate football draw traps, major underdog upsets and weaknesses in conventional predictions. SLAE challenges hypotheses; it does not mechanically invert LOGIK v8.5.
+Independently investigate football draw traps, major away upsets and weaknesses in conventional predictions. SLAE constructs evidence-backed arguments from league-specific, team, player, tactical and head-to-head information. It does not mechanically invert LOGIK v8.5.
 
 ## Trust and isolation boundaries
 
 | System | Owns | Must not |
 |---|---|---|
 | LOGIK v8.5 | Primary match and market research | Read SLAE internal research state |
-| SLAE | Independent inputs, evidence, models, reports and validation | Read/write LOGIK data or configuration |
+| SLAE | Independent inputs, models, evidence, reports and validation | Read/write LOGIK data or configuration |
 | SUPER LOGIK | Final adjudication and user-facing decisions | Modify SLAE historical reports |
 
-SLAE is a separate service and data plane. Sharing the same repository is source-code co-location only; it is not permission to share runtime credentials, databases, model state or private inputs. Production persistence must be a separately provisioned database with separate credentials. Do not point SLAE at the current Betwise/Supabase project.
+SLAE is a separate service and data plane. Sharing the same repository is source-code co-location only; it is not permission to share runtime credentials, databases, model state or private inputs. Production persistence must use a separately provisioned database and credentials. The existing Betwise/Supabase project is excluded.
 
-The only approved cross-system capability is SUPER LOGIK retrieving published reports via a read-only interface. There is no write-back path, shared mutable state, model-parameter transfer or direct LOGIK v8.5 integration.
+The only approved cross-system capability is SUPER LOGIK retrieving published reports through the read-only `PublishedReportReader` interface. There is no write-back path, shared mutable state, parameter transfer or direct LOGIK v8.5 integration.
 
-## Research divisions
+## Research architecture
 
-1. **Draw Trap Intelligence:** favourite draw exposure, defensive deadlock, competitive equilibrium, late-game draw exposure, draw mispricing and false draw detection.
-2. **Major Upset Intelligence:** favourite overvaluation, underdog form reversal, tactical exploitation, contextual disruption, statistical mismatch, market mispricing and upset scenario testing.
-3. **Adversarial Loophole Analysis:** reputation, recency, home-advantage, favourite, market-anchoring, missing-data, statistical-contradiction, narrative and overconfidence checks.
-4. **Simulation and Stress Testing:** scoreline distributions, scenario simulation, sensitivity analysis and model uncertainty.
-5. **Evidence and Research Governance:** provenance, freshness, versioning, reproducibility, missing data and immutable report history.
+1. **League Intelligence Engine (LIE):** competition/season scoring environment, draw rate, home advantage, away-win environment and league style context.
+2. **Team Performance Intelligence (TPI):** venue-specific home/away performance, xG, goals, big chances, clean sheets, transition shots, set-piece xG, opponent strength and recent form.
+3. **Player Intelligence Engine (PIE):** role-adjusted per-90 metrics, minutes, expected minutes, availability, and position-specific contribution profiles.
+4. **Tactical Matchup Intelligence (TMI):** strength-versus-weakness interactions, including away transition versus home high line, press resistance versus pressing vulnerability, wide attack versus wide defence, set pieces versus set-piece defence, and low-block penetration.
+5. **Head-to-Head Intelligence (H2HI):** pre-kickoff meetings only, recency decay, competition relevance, manager continuity and core-squad continuity.
+6. **Match Pathway Reasoner (MPR):** separate draw threat, away-upset threat and home-favourite fragility indices; publishes explicit supporting arguments and evidence IDs.
+7. **DTI / MUI / ALA:** existing probability-based draw/upset detectors and adversarial loophole checks remain independent screens. The new football research indices are supporting evidence, not replacement probabilities.
 
-## Code-backed capabilities
+## Evidence hierarchy and temporal rules
 
-- Strict runtime validation for the supplied JSON report contract.
-- Evidence provenance, future-data-leakage and cross-reference validation.
-- Model-versus-market probability consistency checks and validated report builder.
-- Evidence-gated draw-trap and upset candidate detection.
-- Probability-distribution validation.
-- Read-only report-consumer interface for SUPER LOGIK.
-- Strict TypeScript configuration for the isolated SLAE package.
+- Competition- and season-matched league data.
+- Team home/away splits from the same competition and season.
+- Player performance for the actual competition, season, role and minutes sample.
+- Tactical observations tied to the expected team structure and available personnel.
+- H2H discounted for recency, competition and personnel/manager continuity.
+- Context and market evidence used as separate explanatory inputs.
 
-## Detector semantics
+Every metric carries sample size and evidence IDs. Source metadata carries source identity, URL, observation timestamp, data-through timestamp and confidence. Future-dated or invalid sources fail closed. Team/league competition or season mismatches make the research unresolved. H2H meetings after kickoff are excluded.
 
-Default thresholds are unvalidated research heuristics. Draw candidates require an elevated model draw probability, positive edge against an independently sourced market baseline, a market favourite, and adequate evidence. Upset candidates require a non-trivial underdog probability and positive edge against the market baseline.
+## Score semantics
 
-Insufficient evidence, stale inputs or missing required fields result in `unresolved`. A candidate from an unvalidated model is `threat`; only an independently validated model with complete, fresh evidence may emit `confirmed`.
+The research indices are 0–100 heuristic screening scores. They are **not probabilities**, do not imply a calibrated chance of a result and must not be used as standalone betting probabilities. Their component ranges and thresholds require league-stratified, chronological out-of-sample calibration. Missing data is not imputed as a neutral performance.
 
-These rules are screening gates, not proof that a match is a trap or that an upset will occur.
+## Report contract
 
-## Report publication contract
+The report schema retains the original contract and adds optional `match_research`, containing:
+- fixture, competition and season identity;
+- draw-threat, away-upset-threat, home-favourite-fragility and evidence-quality indices;
+- explicit evidence arguments with direction, strength and evidence references;
+- missing-evidence and limitation lists; and
+- research status.
 
-The report shape is defined in `services/slae/src/contracts.ts`. Published reports are immutable and versioned. SUPER LOGIK is a read-only consumer. The current code provides the consumer interface only; a separate persistence/API deployment is still required.
+The report validator checks fixture identity, temporal ordering and that every argument references evidence in the enclosing report. SUPER LOGIK can retrieve reports through the read-only interface only.
 
 ## Validation gates
 
-1. Contract tests: malformed values, unknown keys, evidence references and confirmation requirements.
-2. Detector tests: probability normalization, market edge, favourite/underdog identification and insufficient evidence.
-3. Historical validation: chronological train/validation/test split, no post-kickoff leakage, source timestamp checks and competition-stratified results.
-4. Calibration: Brier score, log loss, reliability curves, precision, recall, false-positive rate and alert coverage.
-5. Isolation: verify no SLAE database credentials, tables, functions or runtime dependencies are shared with LOGIK v8.5.
-6. Operational readiness: independent source adapters, database, API authentication, append-only publication, monitoring and recovery runbooks.
+1. Contract and provenance tests.
+2. League/season/venue matching tests.
+3. Player role, per-90, minutes and availability tests.
+4. Tactical interaction and counter-pathway tests.
+5. H2H temporal leakage, recency and continuity tests.
+6. Chronological league-stratified train/validation/test datasets.
+7. Brier score, log loss, reliability, draw/away-upset precision/recall, false-alarm rate and alert coverage for calibrated probability models.
+8. Isolation checks for credentials, databases, mutable state and write paths.
+9. Independent data-provider licensing, freshness, API authentication, append-only persistence and monitoring before production deployment.
 
-No model is described as calibrated, profitable or production-ready until the out-of-sample validation gates pass.
+No model is described as calibrated, profitable or production-ready until the relevant out-of-sample validation gates pass.
