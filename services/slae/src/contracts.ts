@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const SLAE_ENGINE = "SUPER_LOGIK_ADVERSARIAL_ENGINE" as const;
-export const SLAE_ENGINE_VERSION = "1.0.0" as const;
+export const SLAE_ENGINE_VERSION = "1.1.0" as const;
 
 const probability = z.number().min(0).max(1);
 const signedProbabilityEdge = z.number().min(-1).max(1);
@@ -36,7 +36,6 @@ export const CalibrationStatusSchema = z.enum(["unvalidated", "in_progress", "va
 
 export const DataQualitySchema = z.object({
   completeness: probability.nullable(),
-  // Age in seconds of the stalest critical input used by this report.
   freshness: z.number().min(0).finite().nullable(),
   missing_fields: z.array(z.string().min(1).max(160)).max(200),
 }).strict();
@@ -74,6 +73,36 @@ export const AdversarialFindingSchema = z.object({
   status: z.enum(["open", "substantiated", "refuted", "unresolved"]),
 }).strict();
 
+export const ResearchIndexSchema = z.object({
+  value: probability.nullable(),
+  label: z.enum(["low", "moderate", "elevated", "high", "unresolved"]),
+  is_probability: z.literal(false),
+}).strict();
+
+export const MatchResearchArgumentSchema = z.object({
+  code: z.string().regex(/^[A-Z][A-Z0-9_]{2,79}$/),
+  title: z.string().min(3).max(200),
+  argument: z.string().min(3).max(3000),
+  direction: z.enum(["supports_draw", "supports_away", "supports_home", "contradicts", "context"]),
+  strength: probability,
+  evidence_ids: z.array(z.string().min(1)).max(100),
+}).strict();
+
+export const MatchResearchSchema = z.object({
+  fixture_id: z.string().min(1).max(200),
+  generated_at: z.string().datetime({ offset: true }),
+  competition_id: z.string().min(1).max(160),
+  season: z.string().min(1).max(40),
+  draw_threat: ResearchIndexSchema,
+  away_upset_threat: ResearchIndexSchema,
+  home_favourite_fragility: ResearchIndexSchema,
+  evidence_quality: ResearchIndexSchema,
+  arguments: z.array(MatchResearchArgumentSchema).max(100),
+  missing_evidence: z.array(z.string().min(1).max(160)).max(200),
+  limitations: z.array(z.string().min(1).max(2000)).max(100),
+  research_status: z.enum(["researchable", "partial", "unresolved"]),
+}).strict();
+
 export const SimulationMetadataSchema = z.object({
   method: z.string().min(2).max(160).nullable(),
   runs: z.number().int().min(0).max(10_000_000),
@@ -99,6 +128,7 @@ export const SlaeReportSchema = z.object({
   draw_intelligence: DrawIntelligenceSchema,
   upset_intelligence: UpsetIntelligenceSchema,
   probability_comparison: ProbabilityComparisonSchema.optional(),
+  match_research: MatchResearchSchema.optional(),
   adversarial_findings: z.array(AdversarialFindingSchema).max(250),
   model_uncertainty: probability.nullable(),
   simulation_metadata: SimulationMetadataSchema,
@@ -110,33 +140,21 @@ export const SlaeReportSchema = z.object({
 
   for (const item of allEvidence) {
     if (Date.parse(item.observed_at) > Date.parse(report.published_at)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["published_at"],
-        message: `Evidence ${item.evidence_id} was observed after report publication.`,
-      });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["published_at"], message: `Evidence ${item.evidence_id} was observed after report publication.` });
     }
   }
 
   for (const finding of report.adversarial_findings) {
     for (const evidenceId of finding.evidence_ids) {
       if (!evidenceIds.has(evidenceId)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["adversarial_findings"],
-          message: `Finding ${finding.finding_id} references missing evidence ${evidenceId}.`,
-        });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["adversarial_findings"], message: `Finding ${finding.finding_id} references missing evidence ${evidenceId}.` });
       }
     }
   }
 
   const verdicts = [report.draw_intelligence.verdict, report.upset_intelligence.verdict];
   if (verdicts.some((verdict) => verdict !== "unresolved") && !report.probability_comparison) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["probability_comparison"],
-      message: "A classified draw or upset verdict requires model-versus-market probability comparison.",
-    });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["probability_comparison"], message: "A classified draw or upset verdict requires model-versus-market probability comparison." });
   }
 
   const comparison = report.probability_comparison;
@@ -145,53 +163,43 @@ export const SlaeReportSchema = z.object({
     const expectedFavourite = market.home === market.away ? null : market.home > market.away ? "home" : "away";
     const expectedUnderdog = market.home === market.away ? null : market.home < market.away ? "home" : "away";
     if (comparison.market_favourite !== expectedFavourite || comparison.market_underdog !== expectedUnderdog) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["probability_comparison"],
-        message: "Market favourite and underdog labels must match the supplied market probabilities.",
-      });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["probability_comparison"], message: "Market favourite and underdog labels must match the supplied market probabilities." });
     }
     if (Math.abs(comparison.draw_probability_edge - (model.draw - market.draw)) > 1e-6) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["probability_comparison", "draw_probability_edge"],
-        message: "Draw edge must equal model draw probability minus market draw probability.",
-      });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["probability_comparison", "draw_probability_edge"], message: "Draw edge must equal model draw probability minus market draw probability." });
     }
     const expectedUnderdogEdge = expectedUnderdog ? model[expectedUnderdog] - market[expectedUnderdog] : null;
-    if (
-      expectedUnderdogEdge === null
-        ? comparison.underdog_probability_edge !== null
-        : comparison.underdog_probability_edge === null ||
-          Math.abs(comparison.underdog_probability_edge - expectedUnderdogEdge) > 1e-6
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["probability_comparison", "underdog_probability_edge"],
-        message: "Underdog edge must equal model underdog probability minus market underdog probability.",
-      });
+    if (expectedUnderdogEdge === null
+      ? comparison.underdog_probability_edge !== null
+      : comparison.underdog_probability_edge === null || Math.abs(comparison.underdog_probability_edge - expectedUnderdogEdge) > 1e-6) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["probability_comparison", "underdog_probability_edge"], message: "Underdog edge must equal model underdog probability minus market underdog probability." });
     }
-    if (report.draw_intelligence.probability !== null &&
-        Math.abs(report.draw_intelligence.probability - model.draw) > 1e-6) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["draw_intelligence", "probability"],
-        message: "Draw probability must match the model 1X2 distribution.",
-      });
+    if (report.draw_intelligence.probability !== null && Math.abs(report.draw_intelligence.probability - model.draw) > 1e-6) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["draw_intelligence", "probability"], message: "Draw probability must match the model 1X2 distribution." });
     }
-    if (report.upset_intelligence.underdog_win_probability !== null &&
-        expectedUnderdog !== null &&
+    if (report.upset_intelligence.underdog_win_probability !== null && expectedUnderdog !== null &&
         Math.abs(report.upset_intelligence.underdog_win_probability - model[expectedUnderdog]) > 1e-6) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["upset_intelligence", "underdog_win_probability"],
-        message: "Underdog probability must match the model 1X2 distribution for the market underdog.",
-      });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["upset_intelligence", "underdog_win_probability"], message: "Underdog probability must match the model 1X2 distribution for the market underdog." });
     }
   }
 
-  const qualityReady =
-    report.data_quality.completeness !== null &&
+  if (report.match_research) {
+    if (report.match_research.fixture_id !== report.fixture_id) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["match_research", "fixture_id"], message: "Match research fixture must match the enclosing report fixture." });
+    }
+    if (Date.parse(report.match_research.generated_at) > Date.parse(report.published_at)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["match_research", "generated_at"], message: "Match research cannot be generated after report publication." });
+    }
+    for (const argument of report.match_research.arguments) {
+      for (const evidenceId of argument.evidence_ids) {
+        if (!evidenceIds.has(evidenceId)) {
+          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["match_research", "arguments"], message: `Match argument ${argument.code} references evidence ${evidenceId} absent from the published report.` });
+        }
+      }
+    }
+  }
+
+  const qualityReady = report.data_quality.completeness !== null &&
     report.data_quality.completeness >= 0.8 &&
     report.data_quality.freshness !== null &&
     report.data_quality.freshness <= 86_400 &&
@@ -209,27 +217,15 @@ export const SlaeReportSchema = z.object({
         ? report.draw_intelligence.probability
         : report.upset_intelligence.underdog_win_probability;
       if (probabilityValue === null) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: [name],
-          message: "A classified finding requires a model probability.",
-        });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [name], message: "A classified finding requires a model probability." });
       }
     }
     if (hasConfirmedFinding) {
       if (report.validation.calibration_status !== "validated") {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: [name, "verdict"],
-          message: "A confirmed verdict requires a validated model.",
-        });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [name, "verdict"], message: "A confirmed verdict requires a validated model." });
       }
       if (!qualityReady || intelligence.evidence.length < 2) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: [name, "verdict"],
-          message: "A confirmed verdict requires complete, fresh data and at least two evidence records.",
-        });
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [name, "verdict"], message: "A confirmed verdict requires complete, fresh data and at least two evidence records." });
       }
     }
   }
@@ -237,11 +233,7 @@ export const SlaeReportSchema = z.object({
   if (report.draw_intelligence.verdict === "dual_threat" &&
       report.upset_intelligence.verdict !== "threat" &&
       report.upset_intelligence.verdict !== "confirmed") {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["draw_intelligence", "verdict"],
-      message: "A dual-threat draw verdict requires a simultaneous upset threat.",
-    });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["draw_intelligence", "verdict"], message: "A dual-threat draw verdict requires a simultaneous upset threat." });
   }
 });
 
@@ -250,6 +242,7 @@ export type SlaeReport = z.infer<typeof SlaeReportSchema>;
 export type DrawTrapClass = z.infer<typeof DrawTrapClassSchema>;
 export type UpsetClass = z.infer<typeof UpsetClassSchema>;
 export type ResearchVerdict = z.infer<typeof ResearchVerdictSchema>;
+export type SlaeMatchResearch = z.infer<typeof MatchResearchSchema>;
 
 export function parseSlaeReport(input: unknown): SlaeReport {
   return SlaeReportSchema.parse(input);
