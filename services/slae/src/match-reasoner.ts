@@ -22,6 +22,18 @@ const index = (value: number | null): ResearchIndex => Object.freeze({
   isProbability: false,
 });
 
+function unresolved(input: MatchResearchInput, missingEvidence: readonly string[]): MatchResearchAssessment {
+  return Object.freeze({
+    fixtureId: input.fixtureId, generatedAt: new Date().toISOString(),
+    competitionId: input.competitionId, season: input.season,
+    drawThreat: index(null), awayUpsetThreat: index(null),
+    homeFavouriteFragility: index(null), evidenceQuality: index(null),
+    arguments: Object.freeze([]), missingEvidence: Object.freeze([...missingEvidence]),
+    limitations: Object.freeze(["IDENTITY_OR_TEMPORAL_INTEGRITY_CHECK_FAILED; SCORES_WITHHELD"]),
+    researchStatus: "unresolved",
+  });
+}
+
 export function assessMatchResearch(input: MatchResearchInput): MatchResearchAssessment {
   const kickoffMs = Date.parse(input.kickoffAt);
   if (!Number.isFinite(kickoffMs)) throw new Error("INVALID_KICKOFF_TIMESTAMP");
@@ -29,26 +41,21 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   const contextMismatches: string[] = [];
   if (input.league.competitionId !== input.competitionId ||
       input.homeTeam.competitionId !== input.competitionId ||
-      input.awayTeam.competitionId !== input.competitionId) {
-    contextMismatches.push("COMPETITION_CONTEXT_MISMATCH");
-  }
+      input.awayTeam.competitionId !== input.competitionId) contextMismatches.push("COMPETITION_CONTEXT_MISMATCH");
   if (input.league.season !== input.season ||
       input.homeTeam.season !== input.season ||
-      input.awayTeam.season !== input.season) {
-    contextMismatches.push("SEASON_CONTEXT_MISMATCH");
-  }
+      input.awayTeam.season !== input.season) contextMismatches.push("SEASON_CONTEXT_MISMATCH");
   if (input.homeTeam.teamId === input.awayTeam.teamId) contextMismatches.push("FIXTURE_TEAM_IDS_MUST_DIFFER");
-  if (contextMismatches.length) {
-    return Object.freeze({
-      fixtureId: input.fixtureId, generatedAt: new Date().toISOString(),
-      competitionId: input.competitionId, season: input.season,
-      drawThreat: index(null), awayUpsetThreat: index(null),
-      homeFavouriteFragility: index(null), evidenceQuality: index(null),
-      arguments: Object.freeze([]), missingEvidence: Object.freeze(contextMismatches),
-      limitations: Object.freeze(["TEAM_AND_LEAGUE_PROFILES_MUST_MATCH_FIXTURE_COMPETITION_AND_SEASON"]),
-      researchStatus: "unresolved",
-    });
+  if (input.homeTactics.teamId !== input.homeTeam.teamId || input.awayTactics.teamId !== input.awayTeam.teamId) {
+    contextMismatches.push("TACTICAL_PROFILE_TEAM_ID_MISMATCH");
   }
+  if (input.homePlayers.some((player) => player.teamId !== input.homeTeam.teamId ||
+      player.competitionId !== input.competitionId || player.season !== input.season) ||
+      input.awayPlayers.some((player) => player.teamId !== input.awayTeam.teamId ||
+      player.competitionId !== input.competitionId || player.season !== input.season)) {
+    contextMismatches.push("PLAYER_TEAM_COMPETITION_OR_SEASON_MISMATCH");
+  }
+  if (contextMismatches.length) return unresolved(input, contextMismatches);
 
   const league = assessLeagueContext(input.league);
   const homeVenue = assessTeamVenuePerformance(input.homeTeam, "home");
@@ -58,10 +65,8 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   const players = assessPlayerMatchup(input.homePlayers, input.awayPlayers);
   const tactics = assessTacticalMatchup(input.homeTactics, input.awayTactics);
   const h2h = assessHeadToHead(input.headToHead, {
-    homeTeamId: input.homeTeam.teamId,
-    awayTeamId: input.awayTeam.teamId,
-    competitionId: input.competitionId,
-    kickoffAt: input.kickoffAt,
+    homeTeamId: input.homeTeam.teamId, awayTeamId: input.awayTeam.teamId,
+    competitionId: input.competitionId, kickoffAt: input.kickoffAt,
   });
 
   const argumentsList: EvidenceArgument[] = [];
@@ -69,8 +74,7 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
 
   if (league.drawEnvironment !== null && league.drawEnvironment >= 25) {
     pushArgument({
-      code: "LEAGUE_DRAW_ENVIRONMENT",
-      title: "Competition draw baseline",
+      code: "LEAGUE_DRAW_ENVIRONMENT", title: "Competition draw baseline",
       argument: `The ${input.league.competitionName} ${input.season} draw rate is ${league.drawEnvironment.toFixed(1)}%; this is a competition prior, not a fixture prediction.`,
       direction: "context", strength: league.drawEnvironment / 100, evidenceIds: league.evidenceIds,
     });
@@ -78,19 +82,16 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   if (homeVenue.performanceIndex !== null && awayVenue.performanceIndex !== null) {
     const gap = Math.abs(homeVenue.performanceIndex - awayVenue.performanceIndex);
     pushArgument({
-      code: "VENUE_ADJUSTED_TEAM_BALANCE",
-      title: "Home-versus-away performance balance",
+      code: "VENUE_ADJUSTED_TEAM_BALANCE", title: "Home-versus-away performance balance",
       argument: `The home team's home performance index is ${homeVenue.performanceIndex.toFixed(1)} and the away team's away performance index is ${awayVenue.performanceIndex.toFixed(1)}. The venue-adjusted gap is ${gap.toFixed(1)} points; a smaller gap increases the plausibility of an equilibrium but does not establish a draw.`,
       direction: gap <= 12 ? "supports_draw" : awayVenue.performanceIndex > homeVenue.performanceIndex ? "supports_away" : "supports_home",
-      strength: clamp(100 - gap) / 100,
-      evidenceIds: [...homeVenue.evidenceIds, ...awayVenue.evidenceIds],
+      strength: clamp(100 - gap) / 100, evidenceIds: [...homeVenue.evidenceIds, ...awayVenue.evidenceIds],
     });
   }
   if (awayVenue.performanceIndex !== null && homeVenue.performanceIndex !== null &&
       awayVenue.performanceIndex >= homeVenue.performanceIndex - 8) {
     pushArgument({
-      code: "AWAY_VENUE_RESILIENCE",
-      title: "Away performance is competitive with home baseline",
+      code: "AWAY_VENUE_RESILIENCE", title: "Away performance is competitive with home baseline",
       argument: `The away team's venue-specific performance index (${awayVenue.performanceIndex.toFixed(1)}) is within eight points of the home team's home index (${homeVenue.performanceIndex.toFixed(1)}). This is a measurable away-resilience signal.`,
       direction: "supports_away", strength: clamp(50 + (awayVenue.performanceIndex - homeVenue.performanceIndex) * 2) / 100,
       evidenceIds: [...awayVenue.evidenceIds, ...homeVenue.evidenceIds],
@@ -98,48 +99,38 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   }
   if (tactics.awayWinningPathways.length) {
     pushArgument({
-      code: "AWAY_TACTICAL_PATHWAYS",
-      title: "Identified away-team tactical routes",
+      code: "AWAY_TACTICAL_PATHWAYS", title: "Identified away-team tactical routes",
       argument: `The away side has ${tactics.awayWinningPathways.length} identified matchup route(s): ${tactics.awayWinningPathways.join(", ")}. Each route represents a specific strength matched against a home-team vulnerability.`,
-      direction: "supports_away", strength: tactics.awayTacticalAdvantage ?? 0,
-      evidenceIds: tactics.evidenceIds,
+      direction: "supports_away", strength: tactics.awayTacticalAdvantage ?? 0, evidenceIds: tactics.evidenceIds,
     });
   }
   if (tactics.drawEquilibrium !== null && tactics.drawEquilibrium >= 0.25) {
     pushArgument({
-      code: "TACTICAL_EQUILIBRIUM",
-      title: "Tactical matchup equilibrium",
+      code: "TACTICAL_EQUILIBRIUM", title: "Tactical matchup equilibrium",
       argument: "Both teams have identifiable tactical routes and neither has a decisive measured advantage in the supplied matchup profile.",
-      direction: "supports_draw", strength: tactics.drawEquilibrium,
-      evidenceIds: tactics.evidenceIds,
+      direction: "supports_draw", strength: tactics.drawEquilibrium, evidenceIds: tactics.evidenceIds,
     });
   }
   if (players.awayPlayerAdvantage !== null && players.awayPlayerAdvantage > 8) {
     pushArgument({
-      code: "AWAY_PLAYER_MATCHUP_ADVANTAGE",
-      title: "Away squad role-adjusted player advantage",
+      code: "AWAY_PLAYER_MATCHUP_ADVANTAGE", title: "Away squad role-adjusted player advantage",
       argument: `The away squad's role-adjusted player impact index exceeds the home squad by ${players.awayPlayerAdvantage.toFixed(1)} points, after availability and expected minutes adjustments.`,
-      direction: "supports_away", strength: clamp(players.awayPlayerAdvantage) / 100,
-      evidenceIds: players.evidenceIds,
+      direction: "supports_away", strength: clamp(players.awayPlayerAdvantage) / 100, evidenceIds: players.evidenceIds,
     });
   }
   if (h2h.weightedDrawRate !== null && h2h.relevanceIndex !== null && h2h.relevanceIndex >= 0.25) {
     pushArgument({
-      code: "RELEVANT_H2H_DRAW_PATTERN",
-      title: "Recency- and continuity-weighted H2H draw pattern",
+      code: "RELEVANT_H2H_DRAW_PATTERN", title: "Recency- and continuity-weighted H2H draw pattern",
       argument: `The weighted draw rate across ${h2h.meetingsUsed} pre-kickoff meetings is ${(h2h.weightedDrawRate * 100).toFixed(1)}%, with relevance index ${h2h.relevanceIndex.toFixed(2)}. Historical evidence is discounted for age, competition mismatch and squad/manager turnover.`,
-      direction: "supports_draw", strength: h2h.weightedDrawRate * h2h.relevanceIndex,
-      evidenceIds: h2h.evidenceIds,
+      direction: "supports_draw", strength: h2h.weightedDrawRate * h2h.relevanceIndex, evidenceIds: h2h.evidenceIds,
     });
   }
-  if (h2h.weightedAwayWinRate !== null && h2h.relevanceIndex !== null && h2h.relevanceIndex >= 0.25 &&
-      h2h.weightedAwayWinRate >= 0.3) {
+  if (h2h.weightedAwayWinRate !== null && h2h.relevanceIndex !== null &&
+      h2h.relevanceIndex >= 0.25 && h2h.weightedAwayWinRate >= 0.3) {
     pushArgument({
-      code: "RELEVANT_H2H_AWAY_PATTERN",
-      title: "Relevant H2H away-win pattern",
+      code: "RELEVANT_H2H_AWAY_PATTERN", title: "Relevant H2H away-win pattern",
       argument: `The weighted away-team win rate in ${h2h.meetingsUsed} relevant historical meetings is ${(h2h.weightedAwayWinRate * 100).toFixed(1)}%. This is contextual evidence only and is not assumed to persist unchanged.`,
-      direction: "supports_away", strength: h2h.weightedAwayWinRate * h2h.relevanceIndex,
-      evidenceIds: h2h.evidenceIds,
+      direction: "supports_away", strength: h2h.weightedAwayWinRate * h2h.relevanceIndex, evidenceIds: h2h.evidenceIds,
     });
   }
 
@@ -148,16 +139,21 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   const drawIndex = mean([
     league.drawEnvironment, balanceIndex,
     tactics.drawEquilibrium === null ? null : tactics.drawEquilibrium * 100,
-    h2h.weightedDrawRate === null || h2h.relevanceIndex === null ? null : h2h.weightedDrawRate * h2h.relevanceIndex * 100,
+    h2h.weightedDrawRate === null || h2h.relevanceIndex === null ? null
+      : h2h.weightedDrawRate * h2h.relevanceIndex * 100,
   ]);
 
   const venueAwayEdge = awayVenue.performanceIndex === null || homeVenue.performanceIndex === null
-    ? null : awayVenue.performanceIndex - homeVenue.performanceIndex + 50;
-  const playerAwayEdge = players.awayPlayerAdvantage === null ? null : players.awayPlayerAdvantage + 50;
-  const tacticalAwayEdge = tactics.awayTacticalAdvantage === null ? null : tactics.awayTacticalAdvantage * 100;
+    ? null : 50 + awayVenue.performanceIndex - homeVenue.performanceIndex;
+  const playerAwayEdge = players.awayPlayerAdvantage === null ? null : 50 + players.awayPlayerAdvantage;
+  const tacticalAwayEdge = tactics.awayTacticalAdvantage === null && tactics.homeTacticalAdvantage === null
+    ? null : 50 + ((tactics.awayTacticalAdvantage ?? 0) - (tactics.homeTacticalAdvantage ?? 0)) * 50;
   const h2hAwayEdge = h2h.weightedAwayWinRate === null || h2h.relevanceIndex === null
-    ? null : h2h.weightedAwayWinRate * h2h.relevanceIndex * 100;
-  const awayIndex = mean([venueAwayEdge, playerAwayEdge, tacticalAwayEdge, h2hAwayEdge]);
+    ? null : 50 + (h2h.weightedAwayWinRate - 1 / 3) * h2h.relevanceIndex * 100;
+  const opponentAdjustedAwayEdge = awayOpponentAdjusted.recentFormIndex === null ||
+    homeOpponentAdjusted.recentFormIndex === null
+    ? null : 50 + awayOpponentAdjusted.recentFormIndex - homeOpponentAdjusted.recentFormIndex;
+  const awayIndex = mean([venueAwayEdge, playerAwayEdge, tacticalAwayEdge, h2hAwayEdge, opponentAdjustedAwayEdge]);
 
   const homeFragility = mean([
     homeVenue.defenceIndex === null ? null : 100 - homeVenue.defenceIndex,
@@ -182,16 +178,15 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   const uniqueSources = new Set(sourcedEvidence.map((source) => source.sourceName));
   const evidenceQuality = sourcedEvidence.length
     ? clamp((sourcedEvidence.reduce((sum, source) => sum + source.confidence, 0) / sourcedEvidence.length) * 70 +
-      Math.min(uniqueSources.size, 4) * 7.5)
-    : null;
+      Math.min(uniqueSources.size, 4) * 7.5) : null;
 
   const missingEvidence = [
-    ...(league.limitations.length ? league.limitations : []),
-    ...homeVenue.limitations, ...awayVenue.limitations,
+    ...league.limitations, ...homeVenue.limitations, ...awayVenue.limitations,
     ...players.limitations, ...tactics.limitations, ...h2h.limitations,
     ...(sourcedEvidence.length < 2 ? ["FEWER_THAN_TWO_MATCHED_SOURCE_RECORDS"] : []),
     ...(futureOrInvalidSources.length ? ["FUTURE_DATED_OR_INVALID_SOURCE_EVIDENCE_EXCLUDED"] : []),
-    ...(allEvidenceIds.size > sourcedEvidence.length + futureOrInvalidSources.length ? ["EVIDENCE_PROVENANCE_RECORD_MISSING"] : []),
+    ...(allEvidenceIds.size > sourcedEvidence.length + futureOrInvalidSources.length
+      ? ["EVIDENCE_PROVENANCE_RECORD_MISSING"] : []),
   ];
   const limitations = [
     "THREAT_INDICES_ARE_HEURISTIC_RESEARCH_SCORES_NOT_CALIBRATED_MATCH_PROBABILITIES",
@@ -204,10 +199,8 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
     ? "unresolved" : missingEvidence.length ? "partial" : "researchable";
 
   return Object.freeze({
-    fixtureId: input.fixtureId,
-    generatedAt: new Date().toISOString(),
-    competitionId: input.competitionId,
-    season: input.season,
+    fixtureId: input.fixtureId, generatedAt: new Date().toISOString(),
+    competitionId: input.competitionId, season: input.season,
     drawThreat: index(researchStatus === "unresolved" ? null : drawIndex),
     awayUpsetThreat: index(researchStatus === "unresolved" ? null : awayIndex),
     homeFavouriteFragility: index(researchStatus === "unresolved" ? null : homeFragility),
