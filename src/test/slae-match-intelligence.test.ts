@@ -4,6 +4,7 @@ import { assessTeamVenuePerformance } from "../../services/slae/src/league-intel
 import { assessPlayerGroup } from "../../services/slae/src/player-intelligence";
 import { assessTacticalMatchup } from "../../services/slae/src/tactical-intelligence";
 import { assessMatchResearch } from "../../services/slae/src/match-reasoner";
+import { buildSlaeReport } from "../../services/slae/src/report-builder";
 import type { HeadToHeadRecord, LeagueProfile, PlayerPerformance, TacticalProfile, TeamLeagueProfile } from "../../services/slae/src/research-types";
 
 const metric = (value: number | null, sampleSize = 12) => ({ value, sampleSize, evidenceIds: ["source-1"] });
@@ -114,4 +115,53 @@ describe("SLAE league-specific intelligence", () => {
     expect(result.researchStatus).toBe("unresolved");
     expect(result.awayUpsetThreat.value).toBeNull();
   });
+
+  it("embeds the league/player/tactical/H2H argument in the immutable report contract", () => {
+    const home = team("home", venue(1.6, 1.0), venue(1.2, 1.2));
+    const away = team("away", venue(1.0, 1.4), venue(1.5, 0.9));
+    const assessment = assessMatchResearch({
+      fixtureId: "fixture-report", kickoffAt: "2026-12-20T00:00:00Z",
+      competitionId: "league-a", season: "2026", homeTeam: home, awayTeam: away,
+      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away", { npxgPer90: 0.8 })],
+      homeTactics: tactics("home", { highLineVulnerability: 0.8 }),
+      awayTactics: tactics("away", { transitionThreat: 0.9 }),
+      headToHead: [], sources,
+    });
+    const reportEvidence = [{
+      evidence_id: "source-1", claim: "Competition and fixture evidence captured before kickoff.",
+      source: "Independent provider", source_url: "https://example.com",
+      observed_at: "2026-12-01T00:00:00Z", direction: "supports" as const, relevance: 0.9,
+    }];
+    const report = buildSlaeReport({
+      reportId: "SLAE-RESEARCH-001", fixtureId: "fixture-report",
+      publishedAt: "2026-12-20T00:00:00Z",
+      modelProbabilities: { home: 0.38, draw: 0.38, away: 0.24 },
+      marketProbabilities: { home: 0.55, draw: 0.25, away: 0.2 },
+      dataQuality: { completeness: 0.95, freshnessSeconds: 300, missingFields: [] },
+      drawEvidence: reportEvidence, upsetEvidence: reportEvidence,
+      drawTrapClasses: ["D1"], upsetClasses: ["U1"], adversarialFindings: [],
+      modelUncertainty: 0.2,
+      simulationMetadata: { method: "deterministic-test", runs: 0, seed: 1,
+        completed_at: "2026-12-19T23:59:00Z", convergence: "not_assessed", assumptions: [] },
+      modelVersion: "test-unvalidated", calibrationStatus: "unvalidated",
+      limitations: [], matchResearch: assessment,
+    });
+    expect(report.match_research?.fixture_id).toBe("fixture-report");
+    expect(report.match_research?.away_upset_threat.is_probability).toBe(false);
+  });
+
+  it("fails closed when player records belong to another league season or team", () => {
+    const home = team("home", venue(1.6, 1.0), venue(1.2, 1.2));
+    const away = team("away", venue(1.0, 1.4), venue(1.5, 0.9));
+    const result = assessMatchResearch({
+      fixtureId: "fixture-player-mismatch", kickoffAt: "2026-12-20T00:00:00Z",
+      competitionId: "league-a", season: "2026", homeTeam: home, awayTeam: away,
+      league, homePlayers: [player("misassigned", "different-team")], awayPlayers: [],
+      homeTactics: tactics("home"), awayTactics: tactics("away"),
+      headToHead: [], sources,
+    });
+    expect(result.researchStatus).toBe("unresolved");
+    expect(result.missingEvidence).toContain("PLAYER_TEAM_COMPETITION_OR_SEASON_MISMATCH");
+  });
+
 });
