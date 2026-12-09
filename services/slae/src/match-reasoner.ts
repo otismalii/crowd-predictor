@@ -49,6 +49,9 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   if (input.homeTactics.teamId !== input.homeTeam.teamId || input.awayTactics.teamId !== input.awayTeam.teamId) {
     contextMismatches.push("TACTICAL_PROFILE_TEAM_ID_MISMATCH");
   }
+  if (input.playerBenchmarks.some((benchmark) => benchmark.competitionId !== input.competitionId || benchmark.season !== input.season)) {
+    contextMismatches.push("PLAYER_BENCHMARK_COMPETITION_OR_SEASON_MISMATCH");
+  }
   if (input.homePlayers.some((player) => player.teamId !== input.homeTeam.teamId ||
       player.competitionId !== input.competitionId || player.season !== input.season) ||
       input.awayPlayers.some((player) => player.teamId !== input.awayTeam.teamId ||
@@ -62,7 +65,7 @@ export function assessMatchResearch(input: MatchResearchInput): MatchResearchAss
   const awayVenue = assessTeamVenuePerformance(input.awayTeam, "away");
   const homeOpponentAdjusted = assessOpponentAdjustedStrength(input.homeTeam);
   const awayOpponentAdjusted = assessOpponentAdjustedStrength(input.awayTeam);
-  const players = assessPlayerMatchup(input.homePlayers, input.awayPlayers);
+  const players = assessPlayerMatchup(input.homePlayers, input.awayPlayers, input.playerBenchmarks);
   const tactics = assessTacticalMatchup(input.homeTactics, input.awayTactics);
   const h2h = assessHeadToHead(input.headToHead, {
     homeTeamId: input.homeTeam.teamId, awayTeamId: input.awayTeam.teamId,
