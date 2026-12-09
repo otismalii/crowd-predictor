@@ -100,4 +100,18 @@ describe("SLAE league-specific intelligence", () => {
     expect(result.awayUpsetThreat.value).not.toBeNull();
     expect(result.arguments.some((item) => item.code === "AWAY_TACTICAL_PATHWAYS")).toBe(true);
   });
+
+  it("fails closed when source evidence is dated after kickoff", () => {
+    const home = team("home", venue(1.6, 1.0), venue(1.2, 1.2));
+    const away = team("away", venue(1.0, 1.4), venue(1.5, 0.9));
+    const result = assessMatchResearch({
+      fixtureId: "fixture-future", kickoffAt: "2026-12-20T00:00:00Z",
+      competitionId: "league-a", season: "2026", homeTeam: home, awayTeam: away,
+      league, homePlayers: [player("h1", "home")], awayPlayers: [player("a1", "away")],
+      homeTactics: tactics("home"), awayTactics: tactics("away"),
+      headToHead: [], sources: [{ ...sources[0], dataThrough: "2026-12-21T00:00:00Z" }],
+    });
+    expect(result.researchStatus).toBe("unresolved");
+    expect(result.awayUpsetThreat.value).toBeNull();
+  });
 });
