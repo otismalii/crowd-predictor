@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, ArrowUpRight, BrainCircuit, CalendarDays, ChevronRight, CircleUserRound, Clock3, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { fetchFixtures } from "@/services/sportsbookService";
@@ -40,7 +40,10 @@ function FixtureRow({ fixture }: { fixture: Fixture }) {
 
 export default function SuperLogikToday() {
   const { user, profile } = useAuth();
-  const [filter, setFilter] = useState<FixtureFilter>("today");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedView = searchParams.get("view");
+  const filter: FixtureFilter = requestedView === "live" || requestedView === "upcoming" ? requestedView : "today";
+  const setFilter = (next: FixtureFilter) => setSearchParams((current) => { const params = new URLSearchParams(current); if (next === "today") params.delete("view"); else params.set("view", next); return params; }, { replace: true });
   const [search, setSearch] = useState("");
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["super-logik-fixtures", filter],

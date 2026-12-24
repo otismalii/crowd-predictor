@@ -64,6 +64,7 @@ export type SlipSelection = {
   marketLabel: string;
   selectionLabel: string;
   kickoffAt: string;
+  priceSource?: "model_fair_price" | "market_reference";
 };
 
 export type BetSlip = {

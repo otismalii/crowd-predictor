@@ -12,17 +12,11 @@ import MobileNav from "@/components/layout/MobileNav";
 import InstallBanner from "@/components/InstallBanner";
 import { AnimatePresence, motion } from "framer-motion";
 import { lazy, Suspense, forwardRef } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import PageLoader from "@/components/PageLoader";
-import { PlayerRoute, AdminRoute } from "@/routes/route-guards";
+import { AdminRoute } from "@/routes/route-guards";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import { BetSlipProvider } from "@/contexts/BetSlipContext";
-
-const MarketAliasRedirect = () => {
-  const { id } = useParams();
-  return <Navigate to={`/match/${id}`} replace />;
-};
-
 
 // Eager loads — critical path
 import SuperLogikToday from "./pages/SuperLogikToday";
@@ -39,7 +33,6 @@ const ClubDetail = lazy(() => import("./pages/ClubDetail"));
 const MySlips = lazy(() => import("./pages/MySlips"));
 const Performance = lazy(() => import("./pages/Performance"));
 const Subscription = lazy(() => import("./pages/Subscription"));
-const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const Rules = lazy(() => import("./pages/Rules"));
 
 
@@ -140,11 +133,11 @@ const AnimatedRoutes = () => {
           <Route path="/match/:id" element={<AnimatedPage><MatchDetail /></AnimatedPage>} />
           <Route path="/crash" element={<Navigate to="/" replace />} />
           <Route path="/casino" element={<Navigate to="/" replace />} />
-          <Route path="/live" element={<Navigate to="/sports?live=1" replace />} />
+          <Route path="/live" element={<Navigate to="/sports?view=live" replace />} />
           <Route path="/dashboard" element={<Navigate to="/my-slips" replace />} />
           <Route path="/activity" element={<Navigate to="/my-slips" replace />} />
           <Route path="/my-bets" element={<Navigate to="/my-slips" replace />} />
-          <Route path="/leaderboard" element={<AnimatedPage><Leaderboard /></AnimatedPage>} />
+          <Route path="/leaderboard" element={<Navigate to="/performance" replace />} />
           <Route path="/rules" element={<AnimatedPage><Rules /></AnimatedPage>} />
           <Route path="/markets" element={<Navigate to="/sports" replace />} />
           <Route path="/markets/:id" element={<Navigate to="/sports" replace />} />

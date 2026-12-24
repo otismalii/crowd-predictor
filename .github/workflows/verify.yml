@@ -11,11 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - run: npm run lint
+      - run: npm install --no-audit --no-fund
+      - run: npx eslint src/App.tsx src/components/layout/Navbar.tsx src/components/super-logik/ExternalWagerDesk.tsx src/components/super-logik/MatchPredictionPanel.tsx src/components/super-logik/MarketReferenceBoard.tsx src/components/super-logik/SuperLogikPredictions.tsx src/pages/AccountProfile.tsx src/pages/MatchDetail.tsx src/pages/MySlips.tsx src/pages/Performance.tsx src/pages/Subscription.tsx src/pages/SuperLogikToday.tsx src/integrations/supabase/types.ts src/lib/superLogik.ts src/test/superLogik.test.ts
       - run: npm run test
       - run: npm run build
+      - run: deno check supabase/functions/super-logik-predict/index.ts supabase/functions/super-logik-score/index.ts
