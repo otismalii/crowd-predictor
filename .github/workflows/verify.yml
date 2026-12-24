@@ -2,9 +2,9 @@ name: Verify Betwise + Super Logik
 
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main, "rebuild/**"]
+  push:
+    branches: [main, "rebuild/**", "feat/slae/**", "feat/slae-independent-research-engine"]
 
 jobs:
   quality:
@@ -19,7 +19,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm install --no-audit --no-fund
-      - run: npx eslint src/App.tsx src/components/layout/Navbar.tsx src/components/super-logik/ExternalWagerDesk.tsx src/components/super-logik/MatchPredictionPanel.tsx src/components/super-logik/MarketReferenceBoard.tsx src/components/super-logik/SuperLogikPredictions.tsx src/pages/AccountProfile.tsx src/pages/MatchDetail.tsx src/pages/MySlips.tsx src/pages/Performance.tsx src/pages/Subscription.tsx src/pages/SuperLogikToday.tsx src/integrations/supabase/types.ts src/lib/superLogik.ts src/test/superLogik.test.ts
+      - run: npx eslint src/App.tsx src/components/layout/Navbar.tsx src/components/super-logik/ExternalWagerDesk.tsx src/components/super-logik/MatchPredictionPanel.tsx src/components/super-logik/MarketReferenceBoard.tsx src/components/super-logik/SuperLogikPredictions.tsx src/pages/AccountProfile.tsx src/pages/MatchDetail.tsx src/pages/MySlips.tsx src/pages/Performance.tsx src/pages/Subscription.tsx src/pages/SuperLogikToday.tsx src/integrations/supabase/types.ts src/lib/superLogik.ts src/test/superLogik.test.ts services/slae/src/*.ts src/test/slae.test.ts src/test/slae-match-intelligence.test.ts
       - run: npm run test
+      - run: npx tsc --noEmit -p services/slae/tsconfig.json
       - run: npm run build
       - run: deno check supabase/functions/super-logik-predict/index.ts supabase/functions/super-logik-score/index.ts
