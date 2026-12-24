@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Zap, ArrowLeft, Mail, Lock, UserPlus, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Mail, Lock, UserPlus, Eye, EyeOff } from "lucide-react";
+import { BetwiseMark } from "@/components/brand/FootballGlyphs";
 import { motion, AnimatePresence } from "framer-motion";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import GradientText from "@/components/reactbits/GradientText";
@@ -88,13 +89,13 @@ const Auth = () => {
 
   const titles = {
     login: "Welcome Back",
-    signup: "Join the Game",
+    signup: "Join Betwise",
     forgot: "Reset Password",
   };
 
   const descriptions = {
-    login: "Sign in to place your bets",
-    signup: "Create your account and start predicting",
+    login: "Sign in to save drafts and personalise your football intelligence",
+    signup: "Create your Betwise account to follow clubs and save prediction drafts",
     forgot: "We'll send you a reset link",
   };
 
@@ -167,7 +168,7 @@ const Auth = () => {
           <CardHeader className="text-center pb-2">
             <Link to="/" className="mx-auto mb-5 flex items-center gap-2 group">
               <motion.div whileHover={{ rotate: 180 }} transition={{ duration: 0.4 }}>
-                <Zap className="h-8 w-8 text-primary" />
+                <BetwiseMark size={40} />
               </motion.div>
               <GradientText className="font-display text-2xl font-bold tracking-wider" animationSpeed={4}>
                 BETWISE

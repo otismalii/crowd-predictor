@@ -16,7 +16,7 @@ import { Navigate } from "react-router-dom";
 import PageLoader from "@/components/PageLoader";
 import { AdminRoute } from "@/routes/route-guards";
 import OfflineIndicator from "@/components/OfflineIndicator";
-import { BetSlipProvider } from "@/contexts/BetSlipContext";
+import { PredictionSlipProvider } from "@/contexts/PredictionSlipContext";
 
 // Eager loads — critical path
 import SuperLogikToday from "./pages/SuperLogikToday";
@@ -24,6 +24,9 @@ import Auth from "./pages/Auth";
 
 // Lazy loads — public sportsbook
 const MatchDetail = lazy(() => import("./pages/MatchDetail"));
+const Matches = lazy(() => import("./pages/Matches"));
+const RetiredRouteNotice = lazy(() => import("./pages/RetiredRouteNotice"));
+const LegacyWalletClosure = lazy(() => import("./pages/LegacyWalletClosure"));
 const Teams = lazy(() => import("./pages/Teams"));
 const MyMatches = lazy(() => import("./pages/MyMatches"));
 const Intelligence = lazy(() => import("./pages/Intelligence"));
@@ -117,11 +120,12 @@ const AnimatedRoutes = () => {
     <>
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
-          {/* ========== PUBLIC SPORTSBOOK ========== */}
+          {/* ========== PUBLIC FOOTBALL INTELLIGENCE ========== */}
           <Route path="/" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
-          <Route path="/sports" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
-          <Route path="/sports/:competitionSlug" element={<AnimatedPage><SuperLogikToday /></AnimatedPage>} />
+          <Route path="/sports" element={<AnimatedPage><Matches /></AnimatedPage>} />
+          <Route path="/sports/:competitionSlug" element={<AnimatedPage><Matches /></AnimatedPage>} />
           <Route path="/intelligence" element={<AnimatedPage><Intelligence /></AnimatedPage>} />
+          <Route path="/intel" element={<Navigate to="/intelligence" replace />} />
           <Route path="/my-slips" element={<AnimatedPage><MySlips /></AnimatedPage>} />
           <Route path="/performance" element={<AnimatedPage><Performance /></AnimatedPage>} />
           <Route path="/subscription" element={<AnimatedPage><Subscription /></AnimatedPage>} />
@@ -131,18 +135,18 @@ const AnimatedRoutes = () => {
           <Route path="/calendar" element={<AnimatedPage><Calendar /></AnimatedPage>} />
           <Route path="/club/:slug" element={<AnimatedPage><ClubDetail /></AnimatedPage>} />
           <Route path="/match/:id" element={<AnimatedPage><MatchDetail /></AnimatedPage>} />
-          <Route path="/crash" element={<Navigate to="/" replace />} />
-          <Route path="/casino" element={<Navigate to="/" replace />} />
+          <Route path="/crash" element={<AnimatedPage><RetiredRouteNotice title="Crash games are retired" description="Pop It is no longer part of the Betwise customer product. Existing unsettled records are retained for reconciliation and audit." /></AnimatedPage>} />
+          <Route path="/casino" element={<AnimatedPage><RetiredRouteNotice title="Casino is not part of Betwise" description="Betwise is focused on football fixtures, Super Logik prediction intelligence and independently measured model performance." /></AnimatedPage>} />
           <Route path="/live" element={<Navigate to="/sports?view=live" replace />} />
-          <Route path="/dashboard" element={<Navigate to="/my-slips" replace />} />
-          <Route path="/activity" element={<Navigate to="/my-slips" replace />} />
-          <Route path="/my-bets" element={<Navigate to="/my-slips" replace />} />
+          <Route path="/dashboard" element={<Navigate to="/" replace />} />
+          <Route path="/activity" element={<AnimatedPage><RetiredRouteNotice title="Account activity is a legacy record" description="Transaction and wager activity is not represented by saved prediction drafts. Historical financial records remain preserved for reconciliation and audit." actionLabel="Open external wager records" actionTo="/my-slips#external-wagers" /></AnimatedPage>} />
+          <Route path="/my-bets" element={<AnimatedPage><RetiredRouteNotice title="Internal wager history is a legacy record" description="Saved prediction drafts are not placed bets. Historical wager and settlement records remain retained separately; externally placed tickets can be recorded explicitly in My Slips." actionLabel="Open external wager records" actionTo="/my-slips#external-wagers" /></AnimatedPage>} />
           <Route path="/leaderboard" element={<Navigate to="/performance" replace />} />
           <Route path="/rules" element={<AnimatedPage><Rules /></AnimatedPage>} />
           <Route path="/markets" element={<Navigate to="/sports" replace />} />
           <Route path="/markets/:id" element={<Navigate to="/sports" replace />} />
-          <Route path="/portfolio" element={<Navigate to="/my-slips" replace />} />
-          <Route path="/watchlist" element={<Navigate to="/sports" replace />} />
+          <Route path="/portfolio" element={<AnimatedPage><RetiredRouteNotice title="Portfolio is a legacy surface" description="The new Betwise product uses saved prediction drafts and independently verified model performance, not a wagering portfolio." actionLabel="Open prediction drafts" actionTo="/my-slips" /></AnimatedPage>} />
+          <Route path="/watchlist" element={<Navigate to="/my-matches" replace />} />
           <Route path="/creator" element={<Navigate to="/sports" replace />} />
           <Route path="/sources" element={<Navigate to="/rules" replace />} />
 
@@ -154,7 +158,7 @@ const AnimatedRoutes = () => {
 
           {/* ========== PLAYER ========== */}
           <Route path="/profile/:id" element={<AnimatedPage><Profile /></AnimatedPage>} />
-          <Route path="/wallet" element={<Navigate to="/" replace />} />
+          <Route path="/wallet" element={<AnimatedPage><LegacyWalletClosure /></AnimatedPage>} />
 
           {/* ========== ADMIN (v4 LDX: 6 domains) ========== */}
           <Route path="/admin" element={<AdminRoute><Suspense fallback={<PageLoader />}><AdminLayout /></Suspense></AdminRoute>}>
@@ -241,10 +245,10 @@ const App = () => (
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <AuthProvider>
               <GuestProvider>
-                <BetSlipProvider>
+                <PredictionSlipProvider>
                   <OfflineIndicator />
                   <AnimatedRoutes />
-                </BetSlipProvider>
+                </PredictionSlipProvider>
               </GuestProvider>
             </AuthProvider>
 

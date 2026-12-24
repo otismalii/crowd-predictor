@@ -1,145 +1,87 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
-import { Shield, CheckCircle2, AlertTriangle, Scale, Eye, HelpCircle, Info, Wallet } from "lucide-react";
-import {
-  BET_MIN_KES,
-  DEPOSIT_MAX_KES,
-  DEPOSIT_MIN_KES,
-  WITHDRAW_DAILY_CAP_KES,
-  WITHDRAW_MIN_KES,
-} from "@/lib/constants";
+import { BrainCircuit, CheckCircle2, Database, Eye, FileText, ShieldCheck } from "lucide-react";
 
-const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
-
-const FAQS = [
+const sections = [
   {
-    q: "What is Betwise?",
-    a: "Betwise is a Kenyan sportsbook and casino. Bet on live and upcoming football and play Pop It, with M-Pesa deposits and withdrawals.",
+    icon: BrainCircuit,
+    title: "Prediction intelligence",
+    body: [
+      "Super Logik is an advisory model. It publishes versioned probability estimates for eligible fixtures when the server-side process has enough canonical match history.",
+      "A probability is not a guaranteed outcome, a bookmaker quote or a promise of advantage. Review the model version, publication time, available method, sample size and calibration limitations.",
+      "Only published model records and connected football data are shown. Missing sources or model output are displayed as unavailable, not replaced with invented numbers.",
+    ],
   },
   {
-    q: "How are bets settled?",
-    a: "Results come from official football data feeds. When a match finishes, your slip is settled automatically and winnings go straight to your wallet.",
+    icon: FileText,
+    title: "Saved drafts",
+    body: [
+      "My Slips stores prediction selections for later review, copying or sharing. A saved draft is not a placed wager, does not reserve funds and cannot be submitted through Betwise.",
+      "Drafts are stored locally in the browser at present. Clearing browser data or changing devices may remove access to a local draft.",
+    ],
   },
   {
-    q: "What happens if a match is postponed or cancelled?",
-    a: "Selections on postponed or cancelled matches are voided. A single bet is refunded; on an accumulator that leg counts at odds 1.00.",
+    icon: CheckCircle2,
+    title: "External wager records",
+    body: [
+      "You may optionally record a ticket only after you have placed it yourself with an external bookmaker. The bookmaker, actual stake, ticket odds, placement time and optional reference are entered by you.",
+      "The result is self-reported. Betwise does not connect to the bookmaker to verify the ticket, and these records are never included in Super Logik accuracy, Brier score or log-loss metrics.",
+    ],
   },
   {
-    q: "Why do I need a +254 phone?",
-    a: "A verified Kenyan phone number is required to withdraw. It keeps accounts real and stops duplicate-account abuse.",
+    icon: Database,
+    title: "Performance and data",
+    body: [
+      "Model performance is calculated from published predictions and independently verified match outcomes. A zero or missing sample is shown as unavailable rather than treated as a perfect result.",
+      "Raw evidence snapshots and privileged provider data remain restricted to server-side operations. Public match views expose only the fields permitted by the underlying source and access policy.",
+    ],
   },
   {
-    q: "How fast are withdrawals?",
-    a: `Most withdrawals up to KES 5,000 are paid to M-Pesa automatically. Larger amounts are checked by our team first. Minimum ${kes(WITHDRAW_MIN_KES)}, daily limit ${kes(WITHDRAW_DAILY_CAP_KES)}.`,
-  },
-  {
-    q: "Is Pop It fair?",
-    a: "Yes. Every round's crash point is fixed before it starts and locked with a SHA-256 fingerprint you can check after the round.",
+    icon: ShieldCheck,
+    title: "Account and legacy records",
+    body: [
+      "Profile and subscription settings are available from the account menu. Private external ticket records are scoped to the signed-in account.",
+      "Betwise no longer starts internal wagers, Pop It rounds or new wallet deposits. Previously created financial, wager and payment records are retained for reconciliation, audit and retention obligations. Pending payment callbacks/status checks and withdrawals needed for existing balances remain available through the legacy operational path.",
+      "The Legacy Balance Closure page is a restricted exit path for reviewing existing wallet and ledger records and requesting withdrawal of funds already held. It cannot accept a deposit or initiate a wager.",
+    ],
   },
 ];
 
-const Section = ({ id, icon: Icon, title, children }: { id: string; icon: typeof Info; title: string; children: React.ReactNode }) => (
-  <section id={id}>
-    <h2 className="font-display text-xl font-semibold text-foreground mb-3 flex items-center gap-2">
-      <Icon className="h-5 w-5 text-primary" /> {title}
-    </h2>
-    {children}
-  </section>
-);
-
-const Rules = () => (
-  <div className="min-h-screen bg-background">
-    <SEOHead
-      title="Rules & FAQ"
-      description="Betwise betting rules: settlement, voids, Pop It fairness, M-Pesa deposits and withdrawals, and responsible play."
-      path="/rules"
-      jsonLd={{
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: FAQS.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      }}
-    />
-    <Navbar />
-    <div className="container py-8 max-w-3xl">
-      <div className="ke-flag-bar h-1 w-24 mb-6 rounded-full" aria-hidden="true" />
-      <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
-        Rules & <span className="text-primary">FAQ</span>
-      </h1>
-      <p className="text-muted-foreground mb-10">How betting, payouts and Pop It work on Betwise.</p>
-
-      <div className="space-y-10 text-sm text-muted-foreground">
-        <Section id="about" icon={Info} title="About Betwise">
-          <p>Betwise is a Kenya-first sportsbook and casino. Mobile-first, M-Pesa native, every shilling recorded in a ledger. Strictly 18+.</p>
-        </Section>
-
-        <Section id="betting" icon={Scale} title="Betting Rules">
-          <ul className="space-y-2 list-disc list-inside">
-            <li>Minimum stake is {kes(BET_MIN_KES)} per slip.</li>
-            <li>Singles and accumulators are supported. Accumulator odds multiply across legs.</li>
-            <li>Odds can change before you place a slip — you'll be asked to confirm new odds.</li>
-            <li>No bets are accepted on a selection after it is suspended or the match has started (unless live).</li>
-          </ul>
-        </Section>
-
-        <Section id="settlement" icon={CheckCircle2} title="Settlement">
-          <ul className="space-y-2 list-disc list-inside">
-            <li>Results come from official data feeds, never typed in by hand.</li>
-            <li>Slips settle automatically within minutes of the final whistle.</li>
-            <li>Winnings are credited to your wallet instantly on settlement.</li>
-            <li>Postponed or cancelled matches are voided and stakes refunded.</li>
-          </ul>
-        </Section>
-
-        <Section id="money" icon={Wallet} title="Deposits & Withdrawals">
-          <ul className="space-y-2 list-disc list-inside">
-            <li>Deposits via M-Pesa: {kes(DEPOSIT_MIN_KES)} – {kes(DEPOSIT_MAX_KES)}. Your wallet is credited once payment is confirmed.</li>
-            <li>Withdrawals: minimum {kes(WITHDRAW_MIN_KES)}, daily limit {kes(WITHDRAW_DAILY_CAP_KES)}, to a verified +254 number.</li>
-            <li>Small low-risk withdrawals are paid automatically; larger ones are reviewed first.</li>
-          </ul>
-        </Section>
-
-        <Section id="popit" icon={Shield} title="Pop It">
-          <ul className="space-y-2 list-disc list-inside">
-            <li>Place a stake before the round starts, then cash out before it pops.</li>
-            <li>Set an optional auto cash-out multiplier.</li>
-            <li>Crash points are committed in advance with a verifiable SHA-256 fingerprint.</li>
-          </ul>
-        </Section>
-
-        <Section id="fair-play" icon={Eye} title="Fair Play">
-          <ul className="space-y-2 list-disc list-inside">
-            <li>One account per person. Duplicate accounts are closed.</li>
-            <li>Repeated rapid submissions are blocked.</li>
-            <li>All admin actions are logged and auditable.</li>
-          </ul>
-        </Section>
-
-        <Section id="responsible" icon={AlertTriangle} title="Play Responsibly">
-          <p>Only bet what you can afford to lose. If betting stops being fun, take a break or contact support to limit your account.</p>
-        </Section>
-
-        <section id="faq">
-          <h2 className="font-display text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-primary" /> Frequently Asked Questions
-          </h2>
-          <div className="space-y-4">
-            {FAQS.map((f) => (
-              <div key={f.q} className="rounded-lg border border-border bg-card p-4">
-                <h3 className="font-display text-base font-semibold text-foreground mb-2">{f.q}</h3>
-                <p>{f.a}</p>
+export default function Rules() {
+  return (
+    <div className="pitch-page min-h-screen pb-24">
+      <SEOHead
+        title="Product Rules & Data — Betwise"
+        description="How Betwise prediction drafts, Super Logik model output, external ticket records and historical data are handled."
+        path="/rules"
+      />
+      <Navbar />
+      <main className="container max-w-4xl py-6 sm:py-9">
+        <header className="mb-8 border-b border-white/10 pb-6">
+          <p className="pitch-kicker">Betwise / Trust and transparency</p>
+          <h1 className="pitch-display mt-2 text-4xl font-extrabold sm:text-5xl">Product rules</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">What the app shows, what a saved draft means and how model performance and historical records are separated.</p>
+        </header>
+        <div className="space-y-7">
+          {sections.map(({ icon: Icon, title, body }) => (
+            <section key={title} className="border-b border-white/10 pb-6 last:border-0">
+              <div className="mb-3 flex items-center gap-2">
+                <Icon className="h-5 w-5 text-primary" />
+                <h2 className="font-display text-xl font-bold">{title}</h2>
               </div>
-            ))}
-          </div>
-        </section>
-      </div>
+              <div className="space-y-3 text-sm leading-6 text-muted-foreground">
+                {body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+            </section>
+          ))}
+        </div>
+        <p className="mt-6 flex items-start gap-2 rounded-xl border border-white/10 bg-white/[.025] p-4 text-xs leading-5 text-muted-foreground">
+          <Eye className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          Data availability, source coverage and model calibration can change over time. Always review the current record rather than relying on a copied or previously saved draft.
+        </p>
+      </main>
+      <Footer />
     </div>
-    <Footer />
-  </div>
-);
-
-export default Rules;
+  );
+}

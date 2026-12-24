@@ -1,117 +1,139 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Heart, Search, CalendarDays } from "lucide-react";
+import { CalendarDays, Heart, RefreshCw, Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
+import TeamCrest from "@/components/sportsbook/TeamCrest";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import FixtureCard from "@/components/sportsbook/FixtureCard";
-import { fetchFixtures, fetchOddsForMatches } from "@/services/sportsbookService";
 import { getFavoriteTeamIds } from "@/services/favoritesService";
+import { fetchFixtures } from "@/services/sportsbookService";
 import { useAuth } from "@/contexts/AuthContext";
-import { useLiveRefresh } from "@/hooks/useLiveRefresh";
-import type { Fixture, MatchOdds } from "@/types/sportsbook";
+import type { Fixture } from "@/types/sportsbook";
 
-const MyMatches = () => {
+function ClubFixture({ fixture }: { fixture: Fixture }) {
+  const live = fixture.status === "live";
+  const finished = fixture.status === "finished";
+  return (
+    <Link to={`/match/${fixture.id}`} className="group grid grid-cols-[minmax(0,1fr)_76px_minmax(0,1fr)] items-center gap-2 border-b border-white/10 py-4 transition hover:bg-white/[.025] sm:gap-4 sm:px-3">
+      <div className="flex min-w-0 items-center gap-2">
+        <TeamCrest name={fixture.home_team?.name ?? "Home"} logoUrl={fixture.home_team?.logo_url} size="md" />
+        <span className="truncate text-xs font-semibold sm:text-sm">{fixture.home_team?.name ?? "Home"}</span>
+      </div>
+      <div className="text-center">
+        {live || finished
+          ? <p className="font-display text-xl font-bold tabular-nums">{fixture.home_score ?? "—"} : {fixture.away_score ?? "—"}</p>
+          : <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">VS</span>}
+        <p className={live ? "mt-1 text-[9px] font-bold uppercase text-emerald-300" : "mt-1 text-[9px] text-muted-foreground"}>
+          {live ? (fixture.minute ? `LIVE · ${fixture.minute}'` : "LIVE")
+            : finished ? "Full time"
+              : new Date(fixture.kickoff_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+        </p>
+      </div>
+      <div className="flex min-w-0 items-center justify-end gap-2 text-right">
+        <span className="truncate text-xs font-semibold sm:text-sm">{fixture.away_team?.name ?? "Away"}</span>
+        <TeamCrest name={fixture.away_team?.name ?? "Away"} logoUrl={fixture.away_team?.logo_url} size="md" />
+      </div>
+    </Link>
+  );
+}
+
+export default function MyMatches() {
   const { user } = useAuth();
-  const [favorites, setFavorites] = useState<string[]>([]);
-  const [fixtures, setFixtures] = useState<Fixture[]>([]);
-  const [odds, setOdds] = useState<MatchOdds[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const tick = useLiveRefresh("my-matches", [
-    { table: "platform_matches" },
-    { table: "match_odds" },
-  ]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [favoritesLoading, setFavoritesLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(null);
-    Promise.all([
-      getFavoriteTeamIds(user?.id),
-      fetchFixtures({ window: "live", limit: 60 }),
-      fetchFixtures({ window: "upcoming", limit: 60 }),
-    ]).then(async ([favoriteIds, live, upcoming]) => {
-      if (!active) return;
-      setFavorites(favoriteIds);
-      if (live.error || upcoming.error) setError(live.error || upcoming.error);
-      const all = [...live.data, ...upcoming.data];
-      const seen = new Set<string>();
-      const unique = all.filter((fixture) => {
-        if (seen.has(fixture.id)) return false;
-        seen.add(fixture.id);
-        return true;
-      });
-      const selected = unique.filter((fixture) =>
-        favoriteIds.includes(fixture.home_team?.id || "") ||
-        favoriteIds.includes(fixture.away_team?.id || "")
-      );
-      setFixtures(selected);
-      const oddsResult = await fetchOddsForMatches(selected.map((fixture) => fixture.id));
-      if (active) {
-        setOdds(oddsResult.data);
-        setLoading(false);
-      }
-    }).catch((reason) => {
-      if (active) {
-        setError(reason instanceof Error ? reason.message : "Could not load your matches");
-        setLoading(false);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [user?.id, tick]);
+    setFavoritesLoading(true);
+    getFavoriteTeamIds(user?.id)
+      .then((ids) => { if (active) setFavoriteIds(ids); })
+      .catch((error) => {
+        console.error("[MyMatches] Followed-club lookup failed", error);
+        if (active) setFavoriteIds([]);
+      })
+      .finally(() => { if (active) setFavoritesLoading(false); });
+    return () => { active = false; };
+  }, [user?.id]);
+
+  const fixturesQuery = useQuery({
+    queryKey: ["followed-club-fixtures", favoriteIds.join(",")],
+    enabled: !favoritesLoading && favoriteIds.length > 0,
+    queryFn: async () => {
+      const [live, upcoming] = await Promise.all([
+        fetchFixtures({ window: "live", limit: 60 }),
+        fetchFixtures({ window: "upcoming", limit: 100 }),
+      ]);
+      if (live.error || upcoming.error) throw new Error("Followed-club fixtures could not be loaded.");
+      const unique = new Map([...live.data, ...upcoming.data].map((fixture) => [fixture.id, fixture]));
+      return Array.from(unique.values()).filter((fixture) =>
+        favoriteIds.includes(fixture.home_team?.id ?? "")
+        || favoriteIds.includes(fixture.away_team?.id ?? ""),
+      ).sort((a, b) => new Date(a.kickoff_at).getTime() - new Date(b.kickoff_at).getTime());
+    },
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+  });
+
+  const fixtures = useMemo(() => (fixturesQuery.data ?? []).filter((fixture) => {
+    const term = search.trim().toLowerCase();
+    return !term || [fixture.home_team?.name, fixture.away_team?.name, fixture.competition?.name]
+      .some((value) => value?.toLowerCase().includes(term));
+  }), [fixturesQuery.data, search]);
 
   return (
     <div className="pitch-page min-h-screen pb-24">
-      <SEOHead title="My Matches — Betwise" description="Live and upcoming football matches featuring your favourite teams." />
+      <SEOHead title="My Clubs — Betwise" description="Followed-club fixtures and match updates from the canonical football feed." />
       <Navbar />
-      <main className="container max-w-4xl space-y-6 py-6">
-        <header className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Your clubs, in one feed</p>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="pitch-kicker">Your matchday / personalised schedule</p>
-              <h1 className="pitch-display mt-2 text-5xl sm:text-6xl">MY MATCHES.</h1>
-              <p className="mt-2 text-sm text-muted-foreground">Live and upcoming fixtures for the teams you follow.</p>
-            </div>
-            <Button asChild variant="outline" className="gap-2">
-              <Link to="/teams"><Search className="h-4 w-4" /> Manage teams</Link>
-            </Button>
-            <Link to="/calendar" className="pitch-ghost-button"><CalendarDays className="h-4 w-4" /> Calendar</Link>
+      <main className="container max-w-5xl py-6 sm:py-9">
+        <header className="mb-6 flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="pitch-kicker">Your clubs / Matchday</p>
+            <h1 className="pitch-display mt-2 text-4xl font-extrabold sm:text-5xl">My Matches</h1>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">Upcoming and live fixtures involving clubs you follow. This view contains no odds or wager controls.</p>
+          </div>
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search followed-club fixtures" placeholder="Search clubs or competitions" className="pitch-search w-full pl-10" />
           </div>
         </header>
 
-        {loading ? (
-          <div className="space-y-3">{Array.from({ length: 5 }).map((_, index) => <Skeleton key={index} className="h-32 rounded-xl" />)}</div>
-        ) : error ? (
-          <p className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">{error}</p>
-        ) : favorites.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border p-10 text-center">
-            <Heart className="mx-auto mb-3 h-8 w-8 text-primary" />
-            <h2 className="font-semibold">Start with the teams you support</h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Follow clubs once and your live and upcoming matches will appear here. Your choices are saved on this device.</p>
-            <Button asChild className="mt-4"><Link to="/teams">Choose my teams <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+        {favoritesLoading ? (
+          <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-20 animate-pulse rounded-xl bg-white/5" />)}</div>
+        ) : favoriteIds.length === 0 ? (
+          <div className="pitch-empty">
+            <Heart className="mx-auto h-7 w-7 text-muted-foreground/50" />
+            <p className="mt-3 text-sm font-semibold">No followed clubs yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">Choose clubs to personalise your matchday and Intel feed.</p>
+            <Link to="/teams" className="mt-4 inline-flex text-xs font-bold text-primary">Explore clubs</Link>
           </div>
-        ) : fixtures.length === 0 ? (
-          <div className="rounded-2xl border border-border/60 bg-card/50 p-10 text-center">
-            <p className="font-semibold">No upcoming matches for your teams</p>
-            <p className="mt-1 text-sm text-muted-foreground">Your followed clubs are saved. Check back when their fixtures are available.</p>
+        ) : fixturesQuery.isLoading ? (
+          <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-20 animate-pulse border-b border-white/5" />)}</div>
+        ) : fixturesQuery.error ? (
+          <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
+            <p className="text-sm font-semibold">Followed-club fixtures are temporarily unavailable.</p>
+            <Button size="sm" variant="outline" className="mt-3" onClick={() => fixturesQuery.refetch()}><RefreshCw className="mr-2 h-3.5 w-3.5" />Retry</Button>
           </div>
-        ) : (
-          <section className="space-y-3">
-            {fixtures.map((fixture) => (
-              <FixtureCard key={fixture.id} fixture={fixture} odds={odds.filter((odd) => odd.match_id === fixture.id)} />
-            ))}
+        ) : fixtures.length ? (
+          <section aria-live="polite">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="pitch-section-title">Your fixture list</h2>
+              <span className="text-[10px] text-muted-foreground">{fixtures.length} shown</span>
+            </div>
+            <div className="border-t border-white/10">{fixtures.map((fixture) => <ClubFixture key={fixture.id} fixture={fixture} />)}</div>
           </section>
+        ) : (
+          <div className="pitch-empty">
+            <CalendarDays className="mx-auto h-7 w-7 text-muted-foreground/50" />
+            <p className="mt-3 text-sm font-semibold">No upcoming fixtures for your clubs</p>
+            <p className="mt-1 text-xs text-muted-foreground">Check back as new fixtures are published or browse the full fixture index.</p>
+            <Link to="/sports" className="mt-4 inline-flex text-xs font-bold text-primary">All matches</Link>
+          </div>
         )}
       </main>
       <Footer />
     </div>
   );
-};
-
-export default MyMatches;
+}

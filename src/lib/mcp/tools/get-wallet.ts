@@ -3,8 +3,8 @@ import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "get_wallet",
-  title: "Get my wallet balance",
-  description: "Get the signed-in user's Betwise wallet balance in KES.",
+  title: "Read my legacy wallet balance",
+  description: "Read the signed-in user's historical Betwise wallet balance in KES. Read-only; new deposits and internal wagers are retired.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {

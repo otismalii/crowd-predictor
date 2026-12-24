@@ -53,19 +53,24 @@ export type MatchOdds = {
   margin_bps: number;
 };
 
-export type SlipSelection = {
+/** A saved, bookmaker-independent prediction draft. It is never a wager. */
+export type PredictionSelection = {
   matchId: string;
   market: string;
   selection: string;
   line: number | null;
-  odds: number;
-  /** Denormalised for display so the slip survives navigation. */
+  /** Inverse model probability for display only; never an executable bookmaker price. */
+  modelImpliedReference: number;
   matchLabel: string;
   marketLabel: string;
   selectionLabel: string;
   kickoffAt: string;
+  /** Legacy local drafts may retain market_reference until users clear or replace them. */
   priceSource?: "model_fair_price" | "market_reference";
 };
+
+/** Compatibility name for older presentation components. */
+export type SlipSelection = PredictionSelection;
 
 export type BetSlip = {
   id: string;

@@ -1,6 +1,6 @@
 // Pop It (crash) round engine.
-// The server owns the round lifecycle, the crash point and every money move.
-// Clients only read state and ask to place/cash out — they can never set a price.
+// The server owns the legacy round lifecycle, settlement and existing-balance cashout.
+// New Pop It rounds and stakes are retired; clients may only read state or cash out an already-open legacy stake.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
@@ -15,36 +15,17 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const BETTING_MS = 8000;
-const GROWTH = 0.06; // multiplier = e^(0.06 * seconds)
-const HOUSE_EDGE = 0.04;
+const GROWTH = 0.06; // used only to finish/cash out legacy rounds already in progress
 
 const admin = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
-async function sha256(text: string) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/** Provably fair: crash point is derived from the hashed seed committed before betting. */
-async function newRoundSeed() {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  const seed = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-  const hash = await sha256(seed);
-  const u = parseInt(hash.slice(0, 13), 16) / 2 ** 52; // uniform in [0,1)
-  const raw = (1 - HOUSE_EDGE) / Math.max(1e-9, 1 - u);
-  const crashPoint = Math.min(1000, Math.max(1, Math.floor(raw * 100) / 100));
-  return { seed, hash, crashPoint };
-}
-
 const multiplierAt = (startedAt: string) =>
   Math.max(1, Math.exp(GROWTH * Math.max(0, (Date.now() - new Date(startedAt).getTime()) / 1000)));
 
-/** Advances whatever round exists and guarantees exactly one live round. */
+/** Advances and settles legacy rounds that already exist. Never creates a new round. */
 async function tickEngine() {
   const { data: rounds } = await admin
     .from("crash_rounds")
@@ -91,22 +72,7 @@ async function tickEngine() {
     .maybeSingle();
 
   if (live) return live;
-
-  const { seed, hash, crashPoint } = await newRoundSeed();
-  const { data: created, error } = await admin
-    .from("crash_rounds")
-    .insert({
-      game_key: "popit",
-      status: "betting",
-      server_seed: seed,
-      seed_hash: hash,
-      crash_point: crashPoint,
-      betting_ends_at: new Date(Date.now() + BETTING_MS).toISOString(),
-    })
-    .select()
-    .single();
-  if (error) throw new Error(error.message);
-  return created;
+  return null;
 }
 
 /** Public shape — never leaks the seed or crash point of an unfinished round. */
@@ -146,11 +112,17 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body.action ?? "state");
 
+    // No new Pop It stakes may be created. Existing active rounds still tick,
+    // settle and permit a user to cash out an already-open bet.
+    if (action === "place_bet") {
+      return json({ error: "GAME_RETIRED", message: "Pop It is retired. New game rounds and stakes are disabled." }, 410);
+    }
+
     const round = await tickEngine();
 
     if (action === "state") {
       const [{ data: feed }, { data: history }] = await Promise.all([
-        admin.rpc("fn_crash_round_feed", { p_round_id: round.id }),
+        round ? admin.rpc("fn_crash_round_feed", { p_round_id: round.id }) : Promise.resolve({ data: [] }),
         admin
           .from("crash_rounds")
           .select("round_no, crash_point")
@@ -161,7 +133,7 @@ Deno.serve(async (req) => {
 
       let myBet = null;
       const user = await userFromRequest(req);
-      if (user) {
+      if (user && round) {
         const { data } = await admin
           .from("crash_bets")
           .select("*")
@@ -172,10 +144,11 @@ Deno.serve(async (req) => {
       }
 
       return json({
-        round: publicRound(round),
+        round: round ? publicRound(round) : null,
         feed: feed ?? [],
         history: (history ?? []).map((h: any) => Number(h.crash_point)).reverse(),
         my_bet: myBet,
+        retired: true,
         server_time: new Date().toISOString(),
       });
     }
@@ -183,27 +156,8 @@ Deno.serve(async (req) => {
     const user = await userFromRequest(req);
     if (!user) return json({ error: "Sign in to play" }, 401);
 
-    if (action === "place_bet") {
-      const stake = Number(body.stake);
-      const autoCashout = body.auto_cashout == null ? null : Number(body.auto_cashout);
-      if (!Number.isFinite(stake) || stake <= 0) return json({ error: "Enter a valid stake" }, 400);
-      if (autoCashout != null && (!Number.isFinite(autoCashout) || autoCashout < 1.01)) {
-        return json({ error: "Auto cash-out must be at least 1.01x" }, 400);
-      }
-      if (round.status !== "betting") return json({ error: "Betting is closed for this round" }, 400);
-
-      const { data, error } = await admin.rpc("fn_crash_place_bet", {
-        p_user_id: user.id,
-        p_round_id: round.id,
-        p_stake: stake,
-        p_auto_cashout: autoCashout,
-        p_idempotency_key: `popit_stake_${round.id}_${user.id}`,
-      });
-      if (error) return json({ error: friendly(error.message) }, 400);
-      return json({ success: true, bet: data, round: publicRound(round) });
-    }
-
     if (action === "cashout") {
+      if (!round) return json({ error: "NO_ACTIVE_LEGACY_ROUND", message: "There is no active legacy round to cash out." }, 410);
       const betId = String(body.bet_id ?? "");
       if (!betId) return json({ error: "Missing bet" }, 400);
       if (round.status !== "running") return json({ error: "Round is not running" }, 400);

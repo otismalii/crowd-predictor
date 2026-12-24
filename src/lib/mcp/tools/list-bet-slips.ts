@@ -4,8 +4,8 @@ import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "list_my_bet_slips",
-  title: "List my bet slips",
-  description: "List the signed-in user's most recent Betwise bet slips.",
+  title: "Read my legacy wager history",
+  description: "Read the signed-in user's historical internal wager records. Read-only; this tool cannot place, change or settle wagers.",
   inputSchema: {
     limit: z.number().int().min(1).max(50).optional().describe("Max rows (default 20)."),
   },
