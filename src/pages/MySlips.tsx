@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
-import { ClipboardList, Trash2, Info, Copy, Share2, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ClipboardList, Trash2, Info, Copy, Share2, ArrowUpRight } from "lucide-react";
 import { usePredictionSlip } from "@/contexts/PredictionSlipContext";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
-import ExternalWagerDesk from "@/components/super-logik/ExternalWagerDesk";
 
 export default function MySlips() {
   const { selections, removeSelection, clear } = usePredictionSlip();
@@ -50,14 +49,10 @@ export default function MySlips() {
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Saved selections are drafts for review. They are not placed wagers, do not reserve funds and cannot be submitted through Betwise.</p>
         </header>
 
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <div className="mb-6">
           <div className="flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/[.04] p-4 text-xs leading-5 text-muted-foreground">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <span>Prediction drafts are stored locally in this browser. Copy or share them to use elsewhere; they do not sync between devices yet.</span>
-          </div>
-          <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.025] p-4 text-xs leading-5 text-muted-foreground">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <span>External wager records are separate account records. They are saved only after you confirm that you placed a ticket with another bookmaker.</span>
           </div>
         </div>
 
@@ -107,7 +102,6 @@ export default function MySlips() {
           </div>
         </section>
 
-        <ExternalWagerDesk />
       </main>
       <Footer />
     </div>

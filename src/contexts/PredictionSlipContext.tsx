@@ -24,13 +24,14 @@ function normalizeSelection(value: unknown): PredictionSelection | null {
   const referenceValue = typeof item.modelImpliedReference === "number"
     ? item.modelImpliedReference
     : item.odds;
-  const line = item.line == null ? null : item.line;
+  const rawLine = item.line;
+  if (rawLine !== undefined && rawLine !== null && (typeof rawLine !== "number" || !Number.isFinite(rawLine))) return null;
+  const line: number | null = typeof rawLine === "number" ? rawLine : null;
 
   if (
     typeof item.matchId !== "string"
     || typeof item.market !== "string"
     || typeof item.selection !== "string"
-    || (line !== null && (typeof line !== "number" || !Number.isFinite(line)))
     || typeof referenceValue !== "number"
     || !Number.isFinite(referenceValue)
     || referenceValue <= 0
