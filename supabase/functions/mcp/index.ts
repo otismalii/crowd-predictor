@@ -45,8 +45,8 @@ var list_fixtures_default = defineTool({
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.0";
 var get_wallet_default = defineTool2({
   name: "get_wallet",
-  title: "Get my wallet balance",
-  description: "Get the signed-in user's Betwise wallet balance in KES.",
+  title: "Read my legacy wallet balance",
+  description: "Read the signed-in user's historical Betwise wallet balance in KES. Read-only; new deposits and internal wagers are retired.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {
@@ -68,8 +68,8 @@ import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.0";
 import { z as z2 } from "npm:zod@^4.4.3";
 var list_bet_slips_default = defineTool3({
   name: "list_my_bet_slips",
-  title: "List my bet slips",
-  description: "List the signed-in user's most recent Betwise bet slips.",
+  title: "Read my legacy wager history",
+  description: "Read the signed-in user's historical internal wager records. Read-only; this tool cannot place, change or settle wagers.",
   inputSchema: {
     limit: z2.number().int().min(1).max(50).optional().describe("Max rows (default 20).")
   },
