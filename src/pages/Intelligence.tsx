@@ -15,7 +15,21 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getFavoriteTeamIds } from "@/services/favoritesService";
 
 type NewsItem = { id: string; title: string; summary: string | null; source: string; url: string; published_at: string; image_url: string | null; team_tags: string[] };
-type TransferItem = { id: string; player_id: string; transfer_date: string; fee_amount: number | null; fee_type: string; source_url: string | null; from_team_id: string | null; to_team_id: string | null; player?: any; fromTeam?: any; toTeam?: any };
+type TeamRecord = { id: string; name: string; slug: string; logo_url: string | null };
+type PlayerRecord = { id: string; name: string; slug: string; position: string | null; nationality: string | null };
+type TransferItem = {
+  id: string;
+  player_id: string;
+  transfer_date: string;
+  fee_amount: number | null;
+  fee_type: string;
+  source_url: string | null;
+  from_team_id: string | null;
+  to_team_id: string | null;
+  player?: PlayerRecord | null;
+  fromTeam?: TeamRecord | null;
+  toTeam?: TeamRecord | null;
+};
 const PAGE_SIZE = 12;
 
 const Intelligence = () => {
@@ -23,8 +37,8 @@ const Intelligence = () => {
   const [items, setItems] = useState<NewsItem[]>([]);
   const [transfers, setTransfers] = useState<TransferItem[]>([]);
   const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
-  const [followedTeams, setFollowedTeams] = useState<any[]>([]);
-  const [discoveredTeams, setDiscoveredTeams] = useState<any[]>([]);
+  const [followedTeams, setFollowedTeams] = useState<TeamRecord[]>([]);
+  const [discoveredTeams, setDiscoveredTeams] = useState<TeamRecord[]>([]);
   const [search, setSearch] = useState("");
   const [feedFilter, setFeedFilter] = useState<"all" | "clubs" | "transfers" | "predictions">("all");
   const [page, setPage] = useState(0);
@@ -48,7 +62,7 @@ const Intelligence = () => {
       if (!active) return;
       const clubs = data || [];
       setFollowedTeams(clubs);
-      setFavoriteSlugs(clubs.map((club: any) => club.slug));
+      setFavoriteSlugs(clubs.map((club) => club.slug));
     });
     return () => { active = false; };
   }, [user?.id]);
@@ -68,8 +82,10 @@ const Intelligence = () => {
           playerIds.length ? supabase.from("players").select("id,name,slug,position,nationality").in("id", playerIds) : Promise.resolve({ data: [] }),
           teamIds.length ? supabase.from("teams").select("id,name,slug,logo_url").in("id", teamIds) : Promise.resolve({ data: [] }),
         ]);
-        const players = new Map((playerResult.data || []).map((row: any) => [row.id, row]));
-        const teams = new Map((teamResult.data || []).map((row: any) => [row.id, row]));
+        const playerRows = (playerResult.data || []) as PlayerRecord[];
+        const players = new Map<string, PlayerRecord>(playerRows.map((row) => [row.id, row] as const));
+        const teamRows = (teamResult.data || []) as TeamRecord[];
+        const teams = new Map<string, TeamRecord>(teamRows.map((row) => [row.id, row] as const));
         setTransfers(rows.map((row) => ({ ...row, player: players.get(row.player_id), fromTeam: row.from_team_id ? teams.get(row.from_team_id) : null, toTeam: row.to_team_id ? teams.get(row.to_team_id) : null })));
         setTransferLoading(false);
       });
@@ -93,8 +109,8 @@ const Intelligence = () => {
         if (slugs.length) {
           const { data: teams } = await supabase.from("teams").select("id,name,slug,logo_url").in("slug", slugs);
           if (active && teams) setDiscoveredTeams((current) => {
-            const map = new Map(current.map((team: any) => [team.slug, team]));
-            teams.forEach((team: any) => map.set(team.slug, team));
+            const map = new Map(current.map((team) => [team.slug, team] as const));
+            teams.forEach((team) => map.set(team.slug, team));
             return Array.from(map.values());
           });
         }
@@ -128,7 +144,7 @@ const Intelligence = () => {
     return () => observer.disconnect();
   }, [loadNext, hasMore, loading, feedFilter]);
 
-  const clubBySlug = useMemo(() => new Map([...followedTeams, ...discoveredTeams].map((team: any) => [team.slug, team])), [followedTeams, discoveredTeams]);
+  const clubBySlug = useMemo(() => new Map<string, TeamRecord>([...followedTeams, ...discoveredTeams].map((team) => [team.slug, team] as const)), [followedTeams, discoveredTeams]);
 
   const predictionFixturesQuery = useQuery({
     queryKey: ["intel-prediction-fixtures"],
@@ -223,7 +239,7 @@ const Intelligence = () => {
               <div className="mb-3 flex items-center justify-between"><div><p className="pitch-kicker">{feedFilter === "clubs" ? "Your followed clubs" : "Latest reports"}</p><h2 className="pitch-section-title">{feedFilter === "clubs" ? "Club signal" : "The feed"}</h2></div><span className="text-[11px] text-muted-foreground">{filteredItems.length} loaded</span></div>
               {loading && items.length === 0 ? <div className="space-y-4">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}</div> :
                 filteredItems.length ? <div className="space-y-0">{filteredItems.map((item, index) => {
-                  const club = (item.team_tags || []).map((slug) => clubBySlug.get(slug)).find(Boolean) as any;
+                  const club = (item.team_tags || []).map((slug) => clubBySlug.get(slug)).find((team): team is TeamRecord => team !== undefined);
                   const internal = item.url.startsWith("/") ? item.url.replace("/matches/", "/match/") : null;
                   return <motion.article key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * .018, .2) }} className="pitch-news-row">
                     <div className="pitch-news-crest">{club ? <TeamCrest name={club.name} logoUrl={club.logo_url} size="lg" className="h-12 w-12" /> : <Newspaper className="h-5 w-5 text-primary" />}</div>
@@ -251,7 +267,7 @@ const Intelligence = () => {
               <div className="pitch-glass rounded-2xl p-5">
                 <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><p className="pitch-kicker">Personal signal</p></div>
                 <h3 className="mt-2 font-display text-2xl font-bold">Your clubs, first.</h3>
-                {followedTeams.length ? <div className="mt-4 flex flex-wrap gap-2">{followedTeams.slice(0, 8).map((club: any) => <Link key={club.id} to={"/club/" + club.slug} title={club.name} className="pitch-followed-crest"><TeamCrest name={club.name} logoUrl={club.logo_url} size="md" /></Link>)}</div> : <p className="mt-2 text-xs leading-5 text-muted-foreground">Follow a few clubs and the Club Signal feed will prioritise headlines tagged to them.</p>}
+                {followedTeams.length ? <div className="mt-4 flex flex-wrap gap-2">{followedTeams.slice(0, 8).map((club) => <Link key={club.id} to={"/club/" + club.slug} title={club.name} className="pitch-followed-crest"><TeamCrest name={club.name} logoUrl={club.logo_url} size="md" /></Link>)}</div> : <p className="mt-2 text-xs leading-5 text-muted-foreground">Follow a few clubs and the Club Signal feed will prioritise headlines tagged to them.</p>}
                 <Link to="/teams" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">Manage followed clubs <ArrowUpRight className="h-3 w-3" /></Link>
               </div>
               <div className="pitch-glass rounded-2xl p-5">

@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { PredictionSelection } from "@/types/sportsbook";
 
@@ -67,6 +68,66 @@ function parseSelections(raw: string | null): PredictionSelection[] | null {
   } catch {
     return null;
   }
+}
+
+export const PREDICTION_DRAFT_BACKUP_FORMAT = "betwise-prediction-drafts";
+export const PREDICTION_DRAFT_BACKUP_VERSION = 1;
+
+export function serializePredictionDraftBackup(selections: PredictionSelection[]): string {
+  return JSON.stringify({
+    format: PREDICTION_DRAFT_BACKUP_FORMAT,
+    version: PREDICTION_DRAFT_BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    note: "Prediction drafts only. This backup contains no external wager, wallet or payment records.",
+    selections,
+  }, null, 2);
+}
+
+export function parsePredictionDraftBackup(raw: string): PredictionSelection[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("This file is not valid JSON.");
+  }
+
+  if (!parsed || typeof parsed !== "object") {
+    throw new Error("This file is not a Betwise prediction backup.");
+  }
+
+  const backup = parsed as Record<string, unknown>;
+  if (
+    backup.format !== PREDICTION_DRAFT_BACKUP_FORMAT
+    || backup.version !== PREDICTION_DRAFT_BACKUP_VERSION
+    || !Array.isArray(backup.selections)
+  ) {
+    throw new Error("Unsupported Betwise backup format or version.");
+  }
+
+  if (backup.selections.length > 500) {
+    throw new Error("This backup contains too many selections. The limit is 500.");
+  }
+
+  const selections = backup.selections
+    .map(normalizeSelection)
+    .filter((item): item is PredictionSelection => item !== null);
+
+  if (selections.length === 0) {
+    throw new Error("No valid prediction drafts were found in this backup.");
+  }
+
+  return selections;
+}
+
+/** Existing local drafts take priority; imports fill fixtures not already saved. */
+export function mergePredictionSelections(
+  current: PredictionSelection[],
+  imported: PredictionSelection[],
+): PredictionSelection[] {
+  const merged = new Map<string, PredictionSelection>();
+  for (const item of imported) merged.set(item.matchId, item);
+  for (const item of current) merged.set(item.matchId, item);
+  return Array.from(merged.values());
 }
 
 /**
