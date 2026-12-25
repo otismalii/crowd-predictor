@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, CreditCard, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
 
 type Plan = { id: string; plan_key: string; display_name: string; description: string | null; amount: number | null; currency: string; billing_interval: string; features: Record<string, unknown> };
@@ -31,7 +34,7 @@ export default function SubscriptionPage() {
     },
   });
 
-  return <main className="min-h-screen bg-background px-4 py-8 pb-24 sm:px-6"><div className="mx-auto max-w-4xl">
+  return <div className="pitch-page min-h-screen pb-24"><SEOHead title="Subscription — Betwise" description="Review your Betwise subscription plan and account entitlement." /><Navbar /><main className="container max-w-4xl py-6 sm:py-9">
     <Link to="/" className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Today</Link>
     <div className="mt-8 flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><CreditCard className="h-5 w-5" /></span><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary">Account</p><h1 className="text-3xl font-black">Subscription</h1></div></div>
     {!user ? <section className="mt-7 rounded-2xl border border-border p-6"><h2 className="text-lg font-bold">Sign in to manage your plan</h2><Button asChild className="mt-4"><Link to="/auth">Sign in</Link></Button></section> :
@@ -44,5 +47,5 @@ export default function SubscriptionPage() {
       {plans.isLoading ? <div className="mt-3 h-24 animate-pulse rounded-xl bg-muted" /> : plans.error ? <p className="mt-3 text-sm text-destructive">Plans could not be loaded.</p> : plans.data?.length ? <div className="mt-3 grid gap-3 sm:grid-cols-2">{plans.data.map((plan) => <article key={plan.id} className="rounded-2xl border border-border bg-card/50 p-5"><h3 className="text-lg font-bold">{plan.display_name}</h3><p className="mt-1 text-sm text-muted-foreground">{plan.description || "Plan details are being finalised."}</p><p className="mt-4 font-mono text-2xl font-black">{plan.amount == null ? "Price pending" : plan.amount === 0 ? "Free" : plan.currency + " " + plan.amount}<span className="ml-1 text-xs font-normal text-muted-foreground">{plan.billing_interval !== "none" ? "/" + plan.billing_interval : ""}</span></p><Button disabled className="mt-4 w-full" variant="outline">Checkout not enabled</Button></article>)}</div> : <div className="mt-3 rounded-2xl border border-dashed border-border p-6"><p className="text-sm font-semibold">Plans are not published yet.</p><p className="mt-1 text-xs text-muted-foreground">The subscription catalogue is connected. Pricing, included features and verified payment activation must be configured before checkout is enabled.</p></div>}
     </section>
     <p className="mt-7 text-xs leading-5 text-muted-foreground">Subscription access is server-authoritative. This screen is read-only: it cannot charge your account or grant paid entitlements. Legacy betting wallet funds are not used for subscription purchases.</p>
-  </div></main>;
+  </main><Footer /></div>;
 }

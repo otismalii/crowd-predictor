@@ -19,7 +19,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm install --no-audit --no-fund
-      - run: npx eslint src/App.tsx src/components/layout/Navbar.tsx src/components/super-logik/ExternalWagerDesk.tsx src/components/super-logik/MatchPredictionPanel.tsx src/components/super-logik/MarketReferenceBoard.tsx src/components/super-logik/SuperLogikPredictions.tsx src/pages/AccountProfile.tsx src/pages/MatchDetail.tsx src/pages/MySlips.tsx src/pages/Performance.tsx src/pages/Subscription.tsx src/pages/SuperLogikToday.tsx src/integrations/supabase/types.ts src/lib/superLogik.ts src/test/superLogik.test.ts
+      - run: npx eslint src/App.tsx src/components/layout/Navbar.tsx src/components/layout/MobileNav.tsx src/components/layout/Footer.tsx src/components/super-logik/ExternalWagerDesk.tsx src/components/super-logik/MatchPredictionPanel.tsx src/components/super-logik/SuperLogikPredictions.tsx src/components/wallet/LegacyWithdrawal.tsx src/contexts/PredictionSlipContext.tsx src/pages/AccountProfile.tsx src/pages/Auth.tsx src/pages/Intelligence.tsx src/pages/LegacyWalletClosure.tsx src/pages/MatchDetail.tsx src/pages/Matches.tsx src/pages/MyMatches.tsx src/pages/MySlips.tsx src/pages/Performance.tsx src/pages/RetiredRouteNotice.tsx src/pages/Rules.tsx src/pages/Subscription.tsx src/pages/SuperLogikToday.tsx src/routes/primaryNavigation.ts src/services/sportsbookService.ts src/types/sportsbook.ts src/integrations/supabase/types.ts src/lib/superLogik.ts src/test/primaryNavigation.test.ts src/test/superLogik.test.ts
       - run: npm run test
       - run: npm run build
-      - run: deno check supabase/functions/super-logik-predict/index.ts supabase/functions/super-logik-score/index.ts
+      - run: deno check supabase/functions/super-logik-predict/index.ts supabase/functions/super-logik-score/index.ts supabase/functions/crash-game/index.ts supabase/functions/place-bet/index.ts supabase/functions/pesapal-deposit/index.ts

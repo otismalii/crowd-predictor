@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 52" fill="none">
+  <defs>
+    <linearGradient id="betwise-mark" x1="7" y1="4" x2="41" y2="49" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D8FF78"/>
+      <stop offset="1" stop-color="#66C85A"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 2.5 44 9.2v16.2c0 10.8-7.3 18.7-20 24.1C11.3 44.1 4 36.2 4 25.4V9.2L24 2.5Z" fill="url(#betwise-mark)"/>
+  <path d="M24 8.3 38.5 13v12.1c0 7.8-5 13.9-14.5 18.3C14.5 39 9.5 32.9 9.5 25.1V13L24 8.3Z" fill="#0B1711"/>
+  <path d="M16 16.5h16M16 23h16M16 29.5h10" stroke="#D8FF78" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="m27 28 5.5 5.5L38 28" stroke="#F4F7E9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="37" r="3.2" fill="#D8FF78"/>
+</svg>

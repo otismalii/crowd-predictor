@@ -4,22 +4,27 @@ import { History, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { useBetSlip } from "@/contexts/BetSlipContext";
+import { usePredictionSlip } from "@/contexts/PredictionSlipContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type RecordRow = { id: string; bookmaker_name: string; stake: number; combined_odds: number; currency: string; placed_at: string; user_reported_result: string; external_reference: string | null };
+const localDateTimeValue = () => {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+};
 
 export default function ExternalWagerDesk() {
   const { user } = useAuth();
-  const { selections } = useBetSlip();
+  const { selections } = usePredictionSlip();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [bookmaker, setBookmaker] = useState("");
   const [stake, setStake] = useState("");
   const [actualOdds, setActualOdds] = useState("");
   const [reference, setReference] = useState("");
+  const [placedAt, setPlacedAt] = useState(localDateTimeValue);
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const query = useQuery({
@@ -35,7 +40,8 @@ export default function ExternalWagerDesk() {
   });
   const save = async () => {
     const amount = Number(stake);
-    if (!user || !selections.length || bookmaker.trim().length < 2 || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(Number(actualOdds)) || Number(actualOdds) <= 1 || !confirmed) return;
+    const placementDate = new Date(placedAt);
+    if (!user || !selections.length || bookmaker.trim().length < 2 || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(Number(actualOdds)) || Number(actualOdds) <= 1 || !Number.isFinite(placementDate.getTime()) || !confirmed) return;
     setSaving(true);
     const { error } = await supabase.from("external_wager_records").insert({
       user_id: user.id,
@@ -44,14 +50,14 @@ export default function ExternalWagerDesk() {
       combined_odds: Number(actualOdds),
       currency: "KES",
       slip_snapshot: selections,
-      placed_at: new Date().toISOString(),
+      placed_at: placementDate.toISOString(),
       external_reference: reference.trim() || null,
       user_reported_result: "open",
     });
     setSaving(false);
     if (error) { toast.error("Could not save external wager record", { description: error.message }); return; }
     toast.success("External wager record saved");
-    setOpen(false); setConfirmed(false); setBookmaker(""); setStake(""); setActualOdds(""); setReference("");
+    setOpen(false); setConfirmed(false); setBookmaker(""); setStake(""); setActualOdds(""); setReference(""); setPlacedAt(localDateTimeValue());
     await client.invalidateQueries({ queryKey: ["external-wager-records", user.id] });
   };
   const updateResult = async (id: string, result: string) => {
@@ -60,7 +66,7 @@ export default function ExternalWagerDesk() {
     await client.invalidateQueries({ queryKey: ["external-wager-records", user?.id] });
   };
 
-  return <section className="mt-9 rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
+  return <section id="external-wagers" className="mt-9 scroll-mt-24 rounded-2xl border border-white/10 bg-white/[.025] p-5 sm:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><History className="h-5 w-5 text-primary" /><div><h2 className="font-bold">Externally placed wagers</h2><p className="text-xs text-white/45">Private, user-reported records. No bookmaker connection.</p></div></div>
       <Button size="sm" onClick={() => setOpen(true)} disabled={!user || !selections.length}><Plus className="mr-2 h-4 w-4" />Record placed slip</Button>
     </div>
@@ -78,6 +84,7 @@ export default function ExternalWagerDesk() {
           <div><Label htmlFor="external-bookmaker">Bookmaker</Label><Input id="external-bookmaker" value={bookmaker} onChange={(event) => setBookmaker(event.target.value)} placeholder="Bookmaker name" className="mt-1" /></div>
           <div><Label htmlFor="external-stake">Stake (KES)</Label><Input id="external-stake" type="number" min="1" step="1" value={stake} onChange={(event) => setStake(event.target.value)} placeholder="Amount actually staked" className="mt-1" /></div>
           <div><Label htmlFor="external-odds">Actual combined odds</Label><Input id="external-odds" type="number" min="1.01" step="0.01" value={actualOdds} onChange={(event) => setActualOdds(event.target.value)} placeholder="Odds shown on the placed ticket" className="mt-1" /></div>
+                    <div><Label htmlFor="external-placed-at">Date and time placed</Label><Input id="external-placed-at" type="datetime-local" value={placedAt} onChange={(event) => setPlacedAt(event.target.value)} className="mt-1" /></div>
           <div><Label htmlFor="external-reference">Optional bookmaker reference</Label><Input id="external-reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Ticket/reference ID" className="mt-1" /></div>
           <label className="flex items-start gap-2 text-xs leading-5 text-white/60"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} className="mt-1" />I confirm that this slip was placed externally and the stake entered is the amount actually placed.</label>
         </div>

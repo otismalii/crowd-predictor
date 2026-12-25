@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Radio, ShieldCheck, Sparkles, Search, ArrowLeftRight, Newspaper, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
@@ -6,6 +7,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
+import SuperLogikPredictions from "@/components/super-logik/SuperLogikPredictions";
+import { fetchFixtures } from "@/services/sportsbookService";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,9 +23,10 @@ const Intelligence = () => {
   const [items, setItems] = useState<NewsItem[]>([]);
   const [transfers, setTransfers] = useState<TransferItem[]>([]);
   const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
-  const [favoriteTeams, setFavoriteTeams] = useState<any[]>([]);
+  const [followedTeams, setFollowedTeams] = useState<any[]>([]);
+  const [discoveredTeams, setDiscoveredTeams] = useState<any[]>([]);
   const [search, setSearch] = useState("");
-  const [feedFilter, setFeedFilter] = useState<"all" | "clubs" | "transfers">("all");
+  const [feedFilter, setFeedFilter] = useState<"all" | "clubs" | "transfers" | "predictions">("all");
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -34,11 +38,16 @@ const Intelligence = () => {
   useEffect(() => {
     let active = true;
     getFavoriteTeamIds(user?.id).then(async (ids) => {
-      if (!active || ids.length === 0) return;
+      if (!active) return;
+      if (ids.length === 0) {
+        setFollowedTeams([]);
+        setFavoriteSlugs([]);
+        return;
+      }
       const { data } = await supabase.from("teams").select("id,name,slug,logo_url").in("id", ids);
       if (!active) return;
       const clubs = data || [];
-      setFavoriteTeams(clubs);
+      setFollowedTeams(clubs);
       setFavoriteSlugs(clubs.map((club: any) => club.slug));
     });
     return () => { active = false; };
@@ -83,7 +92,7 @@ const Intelligence = () => {
         const slugs = Array.from(new Set(nextItems.flatMap((item) => item.team_tags || [])));
         if (slugs.length) {
           const { data: teams } = await supabase.from("teams").select("id,name,slug,logo_url").in("slug", slugs);
-          if (active && teams) setFavoriteTeams((current) => {
+          if (active && teams) setDiscoveredTeams((current) => {
             const map = new Map(current.map((team: any) => [team.slug, team]));
             teams.forEach((team: any) => map.set(team.slug, team));
             return Array.from(map.values());
@@ -105,13 +114,13 @@ const Intelligence = () => {
   }, [items, search, feedFilter, favoriteSlugs]);
 
   const loadNext = useCallback(() => {
-    if (!hasMore || loading || loadingMore || feedFilter === "transfers") return;
+    if (!hasMore || loading || loadingMore || feedFilter === "transfers" || feedFilter === "predictions") return;
     setPage((current) => current + 1);
   }, [hasMore, loading, loadingMore, feedFilter]);
 
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || !hasMore || loading || feedFilter === "transfers") return;
+    if (!node || !hasMore || loading || feedFilter === "transfers" || feedFilter === "predictions") return;
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) loadNext();
     }, { rootMargin: "420px 0px" });
@@ -119,12 +128,24 @@ const Intelligence = () => {
     return () => observer.disconnect();
   }, [loadNext, hasMore, loading, feedFilter]);
 
-  const clubBySlug = useMemo(() => new Map(favoriteTeams.map((team: any) => [team.slug, team])), [favoriteTeams]);
+  const clubBySlug = useMemo(() => new Map([...followedTeams, ...discoveredTeams].map((team: any) => [team.slug, team])), [followedTeams, discoveredTeams]);
+
+  const predictionFixturesQuery = useQuery({
+    queryKey: ["intel-prediction-fixtures"],
+    enabled: feedFilter === "predictions",
+    queryFn: async () => {
+      const result = await fetchFixtures({ window: "upcoming", limit: 50 });
+      if (result.error) throw new Error("Upcoming fixtures could not be loaded.");
+      return result.data;
+    },
+    staleTime: 30_000,
+  });
 
   const filters = [
-    { id: "all" as const, label: "All intel" },
-    { id: "clubs" as const, label: "My clubs" },
-    { id: "transfers" as const, label: "Transfer desk" },
+    { id: "all" as const, label: "For You" },
+    { id: "predictions" as const, label: "Predictions" },
+    { id: "clubs" as const, label: "Club News" },
+    { id: "transfers" as const, label: "Transfer Desk" },
   ];
 
   return (
@@ -137,8 +158,8 @@ const Intelligence = () => {
           <div className="relative z-10 grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
             <div>
               <p className="pitch-kicker">The intelligence desk / Live signal</p>
-              <h1 className="pitch-display mt-2 text-5xl font-extrabold leading-[.9] sm:text-7xl">READ<br /><span className="pitch-gradient-text">THE GAME.</span></h1>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">Your followed clubs first. Verified match results, sourced transfer records and RSS-style headlines from the connected football data layer.</p>
+              <h1 className="pitch-display mt-2 text-5xl font-extrabold leading-[.9] sm:text-7xl">FOLLOW<br /><span className="pitch-gradient-text">THE SIGNAL.</span></h1>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">Club stories, transfer records and published model output from connected football data. Follow a club to prioritise its source-backed feed.</p>
             </div>
             <div className="pitch-signal-block">
               <span className="pitch-signal-line" />
@@ -163,7 +184,25 @@ const Intelligence = () => {
           </div>
         </div>
 
-        {feedFilter === "transfers" ? (
+        {feedFilter === "predictions" ? (
+          <section className="min-w-0">
+            <div className="mb-4">
+              <p className="pitch-kicker">Model intelligence</p>
+              <h2 className="pitch-section-title mt-1">Published predictions</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Forecasts for upcoming canonical fixtures, with their model version and known limitations.</p>
+            </div>
+            {predictionFixturesQuery.isLoading ? (
+              <div className="space-y-3">{Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-24 rounded-xl" />)}</div>
+            ) : predictionFixturesQuery.error ? (
+              <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm">
+                <p>Upcoming fixtures are temporarily unavailable, so prediction records cannot be matched to this view.</p>
+                <button type="button" onClick={() => predictionFixturesQuery.refetch()} className="mt-3 min-h-10 text-xs font-bold text-primary">Retry fixture feed</button>
+              </div>
+            ) : (
+              <SuperLogikPredictions fixtures={predictionFixturesQuery.data ?? []} />
+            )}
+          </section>
+        ) : feedFilter === "transfers" ? (
           <section>
             <div className="mb-4 flex items-end justify-between"><div><p className="pitch-kicker">Market movement</p><h2 className="pitch-section-title">Transfer desk</h2></div><span className="text-xs text-muted-foreground">{transfers.length} sourced records</span></div>
             {transferLoading ? <div className="space-y-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</div> :
@@ -212,7 +251,7 @@ const Intelligence = () => {
               <div className="pitch-glass rounded-2xl p-5">
                 <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-primary" /><p className="pitch-kicker">Personal signal</p></div>
                 <h3 className="mt-2 font-display text-2xl font-bold">Your clubs, first.</h3>
-                {favoriteTeams.length ? <div className="mt-4 flex flex-wrap gap-2">{favoriteTeams.slice(0, 8).map((club: any) => <Link key={club.id} to={"/club/" + club.slug} title={club.name} className="pitch-followed-crest"><TeamCrest name={club.name} logoUrl={club.logo_url} size="md" /></Link>)}</div> : <p className="mt-2 text-xs leading-5 text-muted-foreground">Follow a few clubs and the Club Signal feed will prioritise headlines tagged to them.</p>}
+                {followedTeams.length ? <div className="mt-4 flex flex-wrap gap-2">{followedTeams.slice(0, 8).map((club: any) => <Link key={club.id} to={"/club/" + club.slug} title={club.name} className="pitch-followed-crest"><TeamCrest name={club.name} logoUrl={club.logo_url} size="md" /></Link>)}</div> : <p className="mt-2 text-xs leading-5 text-muted-foreground">Follow a few clubs and the Club Signal feed will prioritise headlines tagged to them.</p>}
                 <Link to="/teams" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">Manage followed clubs <ArrowUpRight className="h-3 w-3" /></Link>
               </div>
               <div className="pitch-glass rounded-2xl p-5">
@@ -220,12 +259,7 @@ const Intelligence = () => {
                 <h3 className="mt-2 font-display text-2xl font-bold">Show the source.</h3>
                 <p className="mt-2 text-xs leading-5 text-muted-foreground">Result headlines are ingested from the connected football provider. Transfer rows link to their recorded source where one exists. Tactical and injury analysis stays hidden until a verified feed is connected.</p>
               </div>
-              <div className="pitch-premium-panel">
-                <span className="pitch-premium-label">PREMIUM / SCOUT VIEW</span>
-                <h3 className="mt-2 font-display text-2xl font-bold">More than a scoreline.</h3>
-                <p className="mt-2 text-xs leading-5 text-muted-foreground">The premium glass layer is reserved for deeper source-backed dossiers, not invented predictions. Unlock rules can be attached when the intelligence feed is deployed.</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[.15em] text-primary"><Sparkles className="h-3 w-3" /> Intelligence roadmap</span>
-              </div>
+
             </aside>
           </div>
         )}

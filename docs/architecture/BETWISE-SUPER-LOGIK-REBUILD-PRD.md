@@ -1,9 +1,9 @@
 # Betwise + Super Logik — Product Rebuild PRD
 
-**Status:** Proposed implementation baseline; database and production validation gates remain open.  
+**Status:** Canonical product implementation contract; deployment and production validation gates remain open.  
 **Repository:** `otismalii/crowd-predictor`  
-**Base snapshot:** `a28f54c64d8dfe5e315d993d16c0625e20ec1e00`  
-**Target branch:** `rebuild/betwise-super-logik-prd`
+**Current implementation base:** `main` (the active Phase 0–3 PR records the exact base commit).  
+**Target branch:** `main`
 
 ## 1. Product decision
 
@@ -29,7 +29,7 @@
 ## 3. Non-goals
 
 - Operating a bookmaker or holding customer betting balances.
-- Internal cash deposits, withdrawals, cash-outs or wager settlement in the new customer journey.
+- New internal cash deposits, internal wager placement, cash-outs or wager settlement in the new customer journey. A secondary legacy balance-closure route may remain for withdrawals of funds already held.
 - Casino games, Pop It, crash games or gambling promotions.
 - Automated bookmaker execution.
 - Guaranteed-win claims, fabricated probabilities, hard-coded ROI or invented model performance.
@@ -38,7 +38,7 @@
 ## 4. Primary customer journey
 
 1. **Today:** discover relevant fixtures, prediction summaries, evidence freshness and live status.
-2. **Match detail:** inspect teams, competition, fixture state, available markets, sources and context.
+2. **Match detail:** inspect team identity, competition, fixture state, published model output, history and available source context.
 3. **Prediction evaluation:** inspect probability distribution, supporting evidence, uncertainty, model version and generation timestamp.
 4. **Save/build slip:** add eligible predictions to a personal slip. A slip is a draft, never a wager.
 5. **External execution:** copy/share the slip or follow a supported external bookmaker reference. Betwise does not submit the wager.
@@ -52,9 +52,11 @@ Use one navigation contract across desktop and mobile. Mobile primary navigation
 
 - **Today** — personalised intelligence overview and key fixtures.
 - **Matches** — live, upcoming and completed fixtures.
-- **My Slips** — saved prediction combinations and separately labelled tracked wagers.
+- **Intel** — source-aware news, transfer records and published prediction discovery.
+- **My Slips** — local prediction drafts and separately labelled, user-confirmed external wager records.
 - **Performance** — prediction history, scoring and calibration.
-- **Profile** — account, preferences, subscription, billing and settings.
+
+Profile, preferences, subscription, billing and settings belong in the shared account menu, not a primary navigation slot.
 
 Secondary destinations may include match detail, sources, teams, competitions, calendar and subscription management.
 
@@ -73,12 +75,12 @@ Secondary destinations may include match detail, sources, teams, competitions, c
 
 - Sportsbook home into **Today**.
 - Quick markets into prediction-market filters.
-- Odds into external market context and immutable price snapshots.
+- Internally generated vote-derived odds are not presented as external market prices. External market context may be added only when a provider supplies source-attributed, timestamped price snapshots.
 - Existing bet slip into a bookmaker-independent prediction slip.
 - My Bets into separate saved slips and user-confirmed external wager tracking.
 - Profile into one unified account profile.
 - Guest identity into one coherent anonymous-to-registered identity lifecycle.
-- Wallet/payment UI into subscription billing only where required.
+- Remove new deposit controls. Keep a restricted legacy balance-closure screen for reviewing old ledger entries and requesting withdrawal of an existing balance, without new deposit or wager controls.
 
 ### Remove from target customer product
 
@@ -88,7 +90,7 @@ Secondary destinations may include match detail, sources, teams, competitions, c
 - Internal betting wallet deposits, withdrawals and cash-out flows.
 - Free-bet and promotional wagering mechanics.
 
-Retirement is conditional on inventorying historical financial data, open wagers, settlement obligations, payment callbacks, dependencies and retention requirements. Disable unsafe execution paths before deleting implementation.
+Retirement is conditional on inventorying historical financial data, open wagers, settlement obligations, pending payment callbacks, withdrawals, dependencies and retention requirements. Disable new deposit and wager entry points while preserving pending-payment reconciliation, existing-balance withdrawals, settlement and audit paths.
 
 ## 7. Canonical domain and state ownership
 
@@ -313,8 +315,8 @@ Run build, lint, automated tests, RLS/security tests, payment idempotency tests,
 - Prediction accuracy, Brier score and log loss are independently recalculable.
 - A saved slip cannot be mistaken for a placed wager.
 - External wager records require explicit user confirmation.
-- Prediction performance and user wager ROI are separately labelled.
-- Casino routes and internal cash-betting endpoints are inaccessible after retirement.
+- Prediction performance is calculated from verified outcomes; user-reported external tickets remain separately labelled and are never mixed into model metrics.
+- Casino routes, internal cash-betting endpoints and new-deposit endpoints are inaccessible after retirement; pending payment reconciliation and legacy-balance withdrawals remain available.
 - Privileged ingestion and scoring jobs reject unauthorised callers.
 - Mobile navigation has at most five primary destinations.
 - No production migration runs without backup, rollback plan and verified staging results.

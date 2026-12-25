@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { BetwiseMark } from "@/components/brand/FootballGlyphs";
 
 const footerLinks = [
-  { label: "Matchday", to: "/sports" },
-  { label: "Intelligence", to: "/intelligence" },
+  { label: "Today", to: "/" },
+  { label: "Matches", to: "/sports" },
+  { label: "Intel", to: "/intelligence" },
   { label: "Club directory", to: "/teams" },
   { label: "Player index", to: "/players" },
   { label: "Calendar", to: "/calendar" },
@@ -11,8 +12,8 @@ const footerLinks = [
 
 const infoLinks = [
   { label: "My clubs", to: "/my-matches" },
-  { label: "Leaderboard", to: "/leaderboard" },
-  { label: "My Bets", to: "/my-bets" },
+  { label: "My Slips", to: "/my-slips" },
+  { label: "Performance", to: "/performance" },
   { label: "Rules & safety", to: "/rules" },
 ];
 
@@ -26,7 +27,7 @@ const Footer = () => (
             <span className="font-display text-lg font-extrabold tracking-[.16em] text-primary">BETWISE.</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            Kenya's sportsbook and Pop It. Live football odds, automatic settlement and M-Pesa payouts. 18+ only.
+            Football intelligence and a fan hub for published forecasts, sourced match context and transparent model performance. Predictions are estimates, not guarantees.
           </p>
         </div>
 

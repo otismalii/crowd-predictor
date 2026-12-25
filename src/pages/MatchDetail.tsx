@@ -7,17 +7,16 @@ import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import TeamFollowButton from "@/components/teams/TeamFollowButton";
 import MatchPredictionPanel from "@/components/super-logik/MatchPredictionPanel";
-import MarketReferenceBoard from "@/components/super-logik/MarketReferenceBoard";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Activity, ArrowLeft, Brain, CalendarDays, Clock, Flag, List, ShieldCheck, Users } from "lucide-react";
+import { Activity, ArrowLeft, Brain, CalendarDays, Clock, List } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
-import { fetchFixture, fetchMarketDefinitions, fetchOddsForMatches } from "@/services/sportsbookService";
+import { fetchFixture } from "@/services/sportsbookService";
 import { getFavoriteTeamIds } from "@/services/favoritesService";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Fixture, MarketDefinition, MatchOdds } from "@/types/sportsbook";
+import type { Fixture } from "@/types/sportsbook";
 
 
 type MatchEvent = {
@@ -41,14 +40,12 @@ type H2HMatch = {
   kickoff_at: string | null;
 };
 
-type TabKey = "timeline" | "h2h" | "intelligence" | "lineups" | "odds";
+type TabKey = "intelligence" | "h2h" | "timeline";
 
 const tabs: { key: TabKey; label: string; icon: typeof Activity }[] = [
-  { key: "timeline", label: "Timeline", icon: List },
+  { key: "intelligence", label: "Intel", icon: Brain },
   { key: "h2h", label: "H2H & form", icon: Activity },
-  { key: "intelligence", label: "Intelligence", icon: Brain },
-  { key: "lineups", label: "Lineups", icon: Users },
-  { key: "odds", label: "Odds", icon: Flag },
+  { key: "timeline", label: "Timeline", icon: List },
 ];
 
 function eventLabel(eventType: string) {
@@ -191,18 +188,15 @@ const MatchDetail = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const [fixture, setFixture] = useState<Fixture | null>(null);
-  const [odds, setOdds] = useState<MatchOdds[]>([]);
-  const [markets, setMarkets] = useState<MarketDefinition[]>([]);
   const [events, setEvents] = useState<MatchEvent[]>([]);
   const [h2h, setH2h] = useState<H2HMatch[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [activeTab, setActiveTab] = useState<TabKey>("timeline");
+  const [activeTab, setActiveTab] = useState<TabKey>("intelligence");
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState<string | null>(null);
 
   const tick = useLiveRefresh("match-detail", [
     { table: "platform_matches", filter: id ? "id=eq." + id : undefined },
-    { table: "match_odds", filter: id ? "match_id=eq." + id : undefined },
     { table: "match_events", filter: id ? "match_id=eq." + id : undefined },
   ], 2000);
 
@@ -212,20 +206,16 @@ const MatchDetail = () => {
     if (tick === 0) setLoading(true);
     Promise.all([
       fetchFixture(id),
-      fetchOddsForMatches([id]),
-      fetchMarketDefinitions(),
       supabase.from("match_events")
         .select("id,event_type,minute,extra_minute,player_name,related_player_name,detail,team_id,sort_order")
         .eq("match_id", id)
         .order("minute", { ascending: true })
         .order("sort_order", { ascending: true }),
       getFavoriteTeamIds(user?.id),
-    ]).then(async ([fixtureResult, oddsResult, marketResult, eventResult, favoriteIds]) => {
+    ]).then(async ([fixtureResult, eventResult, favoriteIds]) => {
       if (!active) return;
       const currentFixture = fixtureResult.data;
       setFixture(currentFixture);
-      setOdds(oddsResult.data);
-      setMarkets(marketResult.data);
       setEvents((eventResult.data || []) as MatchEvent[]);
       setFavorites(favoriteIds);
       setDataError(eventResult.error?.message || null);
@@ -269,10 +259,10 @@ const MatchDetail = () => {
           : "Kick-off";
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="pitch-page min-h-screen pb-24">
       <SEOHead
         title={fixture ? home + " v " + away + " — Match Centre" : "Match Centre — Betwise"}
-        description={fixture ? "Live match centre, events, head-to-head form and odds for " + home + " v " + away + "." : "Football match centre."}
+        description={fixture ? "Published Super Logik prediction output, team context and verified match events for " + home + " v " + away + "." : "Football match centre and published prediction intelligence."}
       />
       <Navbar />
       <main className="container max-w-4xl space-y-5 py-4 sm:py-6">
@@ -381,25 +371,6 @@ const MatchDetail = () => {
 
               {activeTab === "intelligence" && <MatchPredictionPanel fixture={fixture} />}
 
-              {activeTab === "lineups" && (
-                <div className="rounded-2xl border border-dashed border-border p-8">
-                  <Users className="mb-3 h-7 w-7 text-primary" />
-                  <h2 className="font-display text-xl font-bold">Lineups & formations</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    Starting XI, substitutes and formation data are not available in the current database contract. Confirmed lineups will appear here when the provider feed is connected.
-                  </p>
-                </div>
-              )}
-
-              {activeTab === "odds" && (
-                <div className="space-y-3">
-                  <div>
-                    <h2 className="font-display text-xl font-bold">Market context</h2>
-                    <p className="text-xs text-muted-foreground">Indicative reference prices from Betwise market data, not a bookmaker quote. Betwise does not accept or submit wagers.</p>
-                  </div>
-                  <MarketReferenceBoard fixture={fixture} odds={odds} markets={markets} />
-                </div>
-              )}
             </section>
           </>
         )}
