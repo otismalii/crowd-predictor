@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
 import { Activity, ArrowUpRight, BrainCircuit, CalendarDays, ChevronRight, Clock3, Search } from "lucide-react";
 import { fetchFixtures } from "@/services/sportsbookService";
 import type { Fixture } from "@/types/sportsbook";
