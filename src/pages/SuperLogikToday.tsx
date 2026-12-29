@@ -7,8 +7,6 @@ import { fetchFixtures } from "@/services/sportsbookService";
 import type { Fixture } from "@/types/sportsbook";
 import { formatLiveScore } from "@/lib/fixturePresentation";
 import { Button } from "@/components/ui/button";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SuperLogikPredictions from "@/components/super-logik/SuperLogikPredictions";
 
 type FixtureFilter = "today" | "live" | "upcoming";
@@ -67,7 +65,7 @@ export default function SuperLogikToday() {
 
   return (
     <div className="pitch-page min-h-screen pb-24">
-      <Navbar />
+      
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
         <section className="pitch-hero relative mb-7 overflow-hidden rounded-[2rem] p-5 sm:p-9">
@@ -113,7 +111,7 @@ export default function SuperLogikToday() {
         <SuperLogikPredictions fixtures={data || []} />
 
       </main>
-      <Footer />
+      
     </div>
   );
 }
