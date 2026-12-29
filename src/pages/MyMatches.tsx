@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, Heart, RefreshCw, Search } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import { Button } from "@/components/ui/button";
@@ -86,7 +84,7 @@ export default function MyMatches() {
   return (
     <div className="pitch-page min-h-screen pb-24">
       <SEOHead title="My Clubs — Betwise" description="Followed-club fixtures and match updates from the canonical football feed." />
-      <Navbar />
+      
       <main className="container max-w-5xl py-6 sm:py-9">
         <header className="mb-6 flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -133,7 +131,7 @@ export default function MyMatches() {
           </div>
         )}
       </main>
-      <Footer />
+      
     </div>
   );
 }
