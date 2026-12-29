@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, isToday, startOfMonth, startOfWeek, subMonths } from "date-fns";
 import { ChevronLeft, ChevronRight, CalendarDays, SlidersHorizontal } from "lucide-react";
 import { motion } from "framer-motion";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,9 +60,9 @@ const Calendar = () => {
   const matchesForDay = (day: Date) => visibleMatches.filter((match) => isSameDay(new Date(match.kickoff_at), day));
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Match Calendar — Betwise" description="A month-by-month football fixture calendar for all matches or your followed clubs." />
-      <Navbar />
+      
       <main className="container max-w-7xl py-7 sm:py-10">
         <header className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><p className="pitch-kicker">Matchday planner / 03</p><h1 className="pitch-display mt-2 text-5xl font-extrabold sm:text-7xl">THE FIXTURE<br /><span className="pitch-gradient-text">CALENDAR.</span></h1><p className="mt-3 max-w-xl text-sm text-muted-foreground">A clean view of the month. Pick a date to see the games scheduled for it.</p></div>
@@ -127,7 +125,7 @@ const Calendar = () => {
           </aside>
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 };

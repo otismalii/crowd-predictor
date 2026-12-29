@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, CalendarDays, History, MapPin, Users, ArrowDownLeft, ArrowUpLeft } from "lucide-react";
 import { motion } from "framer-motion";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import TeamFollowButton from "@/components/teams/TeamFollowButton";
@@ -105,13 +103,13 @@ const ClubDetail = () => {
     { id: "fixtures", label: "Fixtures" },
   ] as const;
 
-  if (loading) return <div className="pitch-page min-h-screen"><Navbar /><main className="container max-w-6xl py-8 space-y-4"><Skeleton className="h-64 rounded-3xl" /><Skeleton className="h-12 rounded-xl" /><Skeleton className="h-64 rounded-2xl" /></main></div>;
-  if (!team) return <div className="pitch-page min-h-screen"><Navbar /><main className="container max-w-4xl py-16"><Link to="/teams" className="text-sm text-primary"><ArrowLeft className="mr-1 inline h-4 w-4" />Club index</Link><div className="pitch-empty mt-5"><h1 className="font-display text-2xl font-bold">Club not found</h1><p className="mt-2 text-sm text-muted-foreground">{error || "This record may have changed."}</p></div></main><Footer /></div>;
+  if (loading) return <div className="pitch-content"><main className="container max-w-6xl py-8 space-y-4"><Skeleton className="h-64 rounded-3xl" /><Skeleton className="h-12 rounded-xl" /><Skeleton className="h-64 rounded-2xl" /></main></div>;
+  if (!team) return <div className="pitch-content"><main className="container max-w-4xl py-16"><Link to="/teams" className="text-sm text-primary"><ArrowLeft className="mr-1 inline h-4 w-4" />Club index</Link><div className="pitch-empty mt-5"><h1 className="font-display text-2xl font-bold">Club not found</h1><p className="mt-2 text-sm text-muted-foreground">{error || "This record may have changed."}</p></div></main></div>;
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title={team.name + " — Club profile | Betwise"} description={"Squad, fixtures, recorded results and transfers for " + team.name + "."} />
-      <Navbar />
+      
       <main className="container max-w-6xl py-5 sm:py-8">
         <Link to="/teams" className="mb-5 inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"><ArrowLeft className="h-3.5 w-3.5" /> Club index</Link>
 
@@ -202,7 +200,7 @@ const ClubDetail = () => {
         </section>
         {error && <p className="mt-5 text-xs text-destructive">{error}</p>}
       </main>
-      <Footer />
+      
     </div>
   );
 };

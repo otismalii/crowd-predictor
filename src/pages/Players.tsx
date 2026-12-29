@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, UserRound, Filter } from "lucide-react";
 import { motion } from "framer-motion";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -49,9 +47,9 @@ const Players = () => {
   }, [players, search, position]);
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Player Index — Betwise" description="Search player records and squad details from the connected football database." />
-      <Navbar />
+      
       <main className="container max-w-6xl py-7 sm:py-10">
         <header className="pitch-hero relative mb-8 overflow-hidden rounded-[2rem] p-6 sm:p-9">
           <div className="pitch-hero-orbit" />
@@ -102,7 +100,7 @@ const Players = () => {
         }
         <p className="mt-4 text-[11px] text-muted-foreground">Ratings are provider-supplied fields. No missing player images or statistics are fabricated.</p>
       </main>
-      <Footer />
+      
     </div>
   );
 };

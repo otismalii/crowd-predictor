@@ -211,6 +211,7 @@
     linear-gradient(180deg, #07100b 0%, #080e0b 52%, #070b09 100%);
 }
 .pitch-page .container { position: relative; }
+.pitch-content { position: relative; min-width: 0; }
 .pitch-display {
   font-family: 'Barlow Condensed', sans-serif;
   font-weight: 800;

@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 
 import TeamCrest from "@/components/sportsbook/TeamCrest";
@@ -260,12 +258,12 @@ const MatchDetail = () => {
           : "Kick-off";
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead
         title={fixture ? home + " v " + away + " — Match Centre" : "Match Centre — Betwise"}
         description={fixture ? "Published Super Logik prediction output, team context and verified match events for " + home + " v " + away + "." : "Football match centre and published prediction intelligence."}
       />
-      <Navbar />
+      
       <main className="container max-w-4xl space-y-5 py-4 sm:py-6">
         <Link to="/sports" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> All scores
@@ -376,7 +374,7 @@ const MatchDetail = () => {
           </>
         )}
       </main>
-      <Footer />
+      
     </div>
   );
 };

@@ -2,8 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, Star, Shield, Globe2, Trophy, ChevronDown, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { motion } from "framer-motion";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import { Skeleton } from "@/components/ui/skeleton";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
@@ -118,9 +116,9 @@ const Teams = () => {
   const activeCompetition = competitions.find((item) => item.id === competitionId);
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Club Directory — Betwise" description="A structured football directory with club crests, national sides, competitions and your followed teams." />
-      <Navbar />
+      
       <main className="container max-w-7xl py-6 sm:py-9">
         <header className="pitch-hero relative mb-7 overflow-hidden rounded-[2rem] px-5 py-8 sm:px-9 sm:py-10">
           <div className="pitch-hero-orbit" />
@@ -259,7 +257,7 @@ const Teams = () => {
           </section>
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 };

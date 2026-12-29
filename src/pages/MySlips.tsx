@@ -9,8 +9,6 @@ import {
 } from "@/contexts/PredictionSlipContext";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 
 export default function MySlips() {
@@ -96,9 +94,9 @@ export default function MySlips() {
   };
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="My Slips — Betwise" description="Review, back up, restore, copy and share saved football prediction drafts." />
-      <Navbar />
+      
       <main className="container max-w-4xl py-6 sm:py-9">
         <header className="mb-6 border-b border-white/10 pb-5">
           <p className="pitch-kicker">Your workspace / Drafts</p>
@@ -180,7 +178,7 @@ export default function MySlips() {
           </div>
         </section>
       </main>
-      <Footer />
+      
     </div>
   );
 }

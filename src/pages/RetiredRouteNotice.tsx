@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Archive, ShieldCheck } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 
 type RetiredRouteNoticeProps = {
   title: string;
@@ -17,8 +15,8 @@ export default function RetiredRouteNotice({
   actionTo = "/",
 }: RetiredRouteNoticeProps) {
   return (
-    <div className="pitch-page min-h-screen pb-24">
-      <Navbar />
+    <div className="pitch-content">
+      
       <main className="container max-w-3xl py-10 sm:py-16">
         <span className="grid h-12 w-12 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
           <Archive className="h-5 w-5" />
@@ -39,7 +37,7 @@ export default function RetiredRouteNotice({
           </Link>}
         </div>
       </main>
-      <Footer />
+      
     </div>
   );
 }

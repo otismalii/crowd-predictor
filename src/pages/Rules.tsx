@@ -1,5 +1,3 @@
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import { BrainCircuit, CheckCircle2, Database, Eye, FileText, ShieldCheck } from "lucide-react";
 
@@ -50,13 +48,13 @@ const sections = [
 
 export default function Rules() {
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead
         title="Product Rules & Data — Betwise"
         description="How Betwise prediction drafts, Super Logik model output, external ticket records and historical data are handled."
         path="/rules"
       />
-      <Navbar />
+      
       <main className="container max-w-4xl py-6 sm:py-9">
         <header className="mb-8 border-b border-white/10 pb-6">
           <p className="pitch-kicker">Betwise / Trust and transparency</p>
@@ -81,7 +79,7 @@ export default function Rules() {
           Data availability, source coverage and model calibration can change over time. Always review the current record rather than relying on a copied or previously saved draft.
         </p>
       </main>
-      <Footer />
+      
     </div>
   );
 }

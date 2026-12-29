@@ -7,8 +7,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import TransactionHistory from "@/components/wallet/TransactionHistory";
 import ReconciliationBadge from "@/components/wallet/ReconciliationBadge";
 import LegacyWithdrawal from "@/components/wallet/LegacyWithdrawal";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import type { LedgerEntry } from "@/lib/ledger";
 
@@ -53,12 +51,12 @@ export default function LegacyWalletClosure() {
   };
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead
         title="Legacy balance closure — Betwise"
         description="Review historical wallet ledger entries and request withdrawal of an existing balance."
       />
-      <Navbar />
+      
       <main className="container max-w-4xl py-6 sm:py-9">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
@@ -123,7 +121,7 @@ export default function LegacyWalletClosure() {
           </div>
         )}
       </main>
-      <Footer />
+      
     </div>
   );
 }
