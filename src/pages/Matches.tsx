@@ -117,7 +117,7 @@ export default function Matches() {
   };
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Matches — Betwise" description="Browse canonical live, upcoming and completed football fixtures." />
       
       <main className="container max-w-6xl py-6 sm:py-9">
