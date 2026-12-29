@@ -9,6 +9,9 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { HelmetProvider } from "react-helmet-async";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import MobileNav from "@/components/layout/MobileNav";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import { getRouteShell } from "@/routes/routeShell";
 import InstallBanner from "@/components/InstallBanner";
 import { AnimatePresence, motion } from "framer-motion";
 import { lazy, Suspense, forwardRef } from "react";
@@ -110,14 +113,11 @@ AnimatedPage.displayName = "AnimatedPage";
 
 const AnimatedRoutes = () => {
   const location = useLocation();
-  const isAuthPage =
-    location.pathname === "/auth" ||
-    location.pathname === "/reset-password" ||
-    location.pathname.startsWith("/.lovable/");
-  const isAdminPage = location.pathname.startsWith("/admin");
+  const { isAuthPage, isAdminPage, showPublicChrome } = getRouteShell(location.pathname);
 
   return (
     <>
+      {showPublicChrome && <Navbar />}
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           {/* ========== PUBLIC FOOTBALL INTELLIGENCE ========== */}
@@ -229,7 +229,8 @@ const AnimatedRoutes = () => {
           <Route path="*" element={<AnimatedPage><NotFound /></AnimatedPage>} />
         </Routes>
       </AnimatePresence>
-      {!isAuthPage && !isAdminPage && <MobileNav />}
+      {showPublicChrome && <Footer />}
+      {!isAuthPage && !isAdminPage && <MobileNav />
       <InstallBanner />
     </>
   );
