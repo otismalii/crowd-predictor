@@ -64,7 +64,7 @@ export default function SuperLogikToday() {
   const liveCount = (data || []).filter((fixture) => fixture.status === "live").length;
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">
