@@ -258,7 +258,7 @@ const MatchDetail = () => {
           : "Kick-off";
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead
         title={fixture ? home + " v " + away + " — Match Centre" : "Match Centre — Betwise"}
         description={fixture ? "Published Super Logik prediction output, team context and verified match events for " + home + " v " + away + "." : "Football match centre and published prediction intelligence."}
