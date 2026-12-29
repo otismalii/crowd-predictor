@@ -103,11 +103,11 @@ const ClubDetail = () => {
     { id: "fixtures", label: "Fixtures" },
   ] as const;
 
-  if (loading) return <div className="pitch-page min-h-screen"><main className="container max-w-6xl py-8 space-y-4"><Skeleton className="h-64 rounded-3xl" /><Skeleton className="h-12 rounded-xl" /><Skeleton className="h-64 rounded-2xl" /></main></div>;
-  if (!team) return <div className="pitch-page min-h-screen"><main className="container max-w-4xl py-16"><Link to="/teams" className="text-sm text-primary"><ArrowLeft className="mr-1 inline h-4 w-4" />Club index</Link><div className="pitch-empty mt-5"><h1 className="font-display text-2xl font-bold">Club not found</h1><p className="mt-2 text-sm text-muted-foreground">{error || "This record may have changed."}</p></div></main></div>;
+  if (loading) return <div className="pitch-content"><main className="container max-w-6xl py-8 space-y-4"><Skeleton className="h-64 rounded-3xl" /><Skeleton className="h-12 rounded-xl" /><Skeleton className="h-64 rounded-2xl" /></main></div>;
+  if (!team) return <div className="pitch-content"><main className="container max-w-4xl py-16"><Link to="/teams" className="text-sm text-primary"><ArrowLeft className="mr-1 inline h-4 w-4" />Club index</Link><div className="pitch-empty mt-5"><h1 className="font-display text-2xl font-bold">Club not found</h1><p className="mt-2 text-sm text-muted-foreground">{error || "This record may have changed."}</p></div></main></div>;
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title={team.name + " — Club profile | Betwise"} description={"Squad, fixtures, recorded results and transfers for " + team.name + "."} />
       
       <main className="container max-w-6xl py-5 sm:py-8">
