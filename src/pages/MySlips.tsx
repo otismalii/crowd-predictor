@@ -94,7 +94,7 @@ export default function MySlips() {
   };
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="My Slips — Betwise" description="Review, back up, restore, copy and share saved football prediction drafts." />
       
       <main className="container max-w-4xl py-6 sm:py-9">
