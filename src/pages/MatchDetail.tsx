@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity, ArrowLeft, Brain, CalendarDays, Clock, List } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
+import { formatLiveScore } from "@/lib/fixturePresentation";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { fetchFixture } from "@/services/sportsbookService";
 import { getFavoriteTeamIds } from "@/services/favoritesService";
@@ -302,7 +303,7 @@ const MatchDetail = () => {
                   </div>
                   <div className="min-w-0 text-center">
                     <p className="font-display text-3xl font-black tabular-nums sm:text-5xl">
-                      {isScoreAvailable ? (fixture.home_score ?? 0) + " – " + (fixture.away_score ?? 0) : "VS"}
+                      {isScoreAvailable ? formatLiveScore(fixture.home_score, fixture.away_score).replace(" : ", " – ") : "VS"}
                     </p>
                     <p className="mt-2 text-xs text-muted-foreground">{isLive ? "IN PLAY" : formatDateTime(fixture.kickoff_at)}</p>
                     {fixture.venue && <p className="mt-1 max-w-52 text-[11px] text-muted-foreground">{fixture.venue}</p>}
