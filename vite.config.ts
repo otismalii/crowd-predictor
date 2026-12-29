@@ -19,6 +19,12 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     mcpPlugin(),
   ].filter(Boolean),
+  define: {
+    // Expose only the deployment classification, never the full environment.
+    __APP_DEPLOYMENT_ENV__: JSON.stringify(
+      process.env.VERCEL_ENV ?? (mode === "development" ? "development" : "unknown"),
+    ),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
