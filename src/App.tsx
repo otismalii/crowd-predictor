@@ -116,8 +116,10 @@ const AnimatedRoutes = () => {
   const { isAuthPage, isAdminPage, showPublicChrome } = getRouteShell(location.pathname);
 
   return (
-    <>
+    <div className={showPublicChrome ? "pitch-page public-app-shell flex min-h-screen flex-col" : "app-shell flex min-h-screen flex-col"}>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:text-foreground">Skip to main content</a>
       {showPublicChrome && <Navbar />}
+      <div id="main-content" tabIndex={-1} className="min-w-0 flex-1">
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           {/* ========== PUBLIC FOOTBALL INTELLIGENCE ========== */}
@@ -229,10 +231,11 @@ const AnimatedRoutes = () => {
           <Route path="*" element={<AnimatedPage><NotFound /></AnimatedPage>} />
         </Routes>
       </AnimatePresence>
+      </div>
       {showPublicChrome && <Footer />}
-      {!isAuthPage && !isAdminPage && <MobileNav />
+      {!isAuthPage && !isAdminPage && <MobileNav />}
       <InstallBanner />
-    </>
+    </div>
   );
 };
 
