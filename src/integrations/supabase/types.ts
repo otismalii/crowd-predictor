@@ -3609,6 +3609,80 @@ export type Database = {
         }
         Relationships: []
       }
+      super_logik_models: {
+        Row: { id: string; model_key: string; version: string; display_name: string; description: string | null; status: string; metadata: Json; created_at: string };
+        Insert: { id?: string; model_key: string; version: string; display_name: string; description?: string | null; status?: string; metadata?: Json; created_at?: string };
+        Update: { id?: string; model_key?: string; version?: string; display_name?: string; description?: string | null; status?: string; metadata?: Json; created_at?: string };
+        Relationships: [];
+      };
+      super_logik_evidence_snapshots: {
+        Row: { id: string; fixture_id: string; source_manifest: Json; input_snapshot: Json; data_quality: Json; captured_at: string; content_hash: string; created_at: string };
+        Insert: { id?: string; fixture_id: string; source_manifest?: Json; input_snapshot: Json; data_quality?: Json; captured_at?: string; content_hash: string; created_at?: string };
+        Update: { id?: string; fixture_id?: string; source_manifest?: Json; input_snapshot?: Json; data_quality?: Json; captured_at?: string; content_hash?: string; created_at?: string };
+        Relationships: [];
+      };
+      super_logik_predictions: {
+        Row: { id: string; fixture_id: string; market_key: string; model_id: string; evidence_snapshot_id: string; probabilities: Json; rationale: Json; uncertainty: Json; status: string; generated_at: string; published_at: string | null; created_at: string };
+        Insert: { id?: string; fixture_id: string; market_key: string; model_id: string; evidence_snapshot_id: string; probabilities: Json; rationale?: Json; uncertainty?: Json; status?: string; generated_at?: string; published_at?: string | null; created_at?: string };
+        Update: { id?: string; fixture_id?: string; market_key?: string; model_id?: string; evidence_snapshot_id?: string; probabilities?: Json; rationale?: Json; uncertainty?: Json; status?: string; generated_at?: string; published_at?: string | null; created_at?: string };
+        Relationships: [
+          { foreignKeyName: "super_logik_predictions_model_id_fkey"; columns: ["model_id"]; isOneToOne: false; referencedRelation: "super_logik_models"; referencedColumns: ["id"] },
+          { foreignKeyName: "super_logik_predictions_evidence_snapshot_id_fkey"; columns: ["evidence_snapshot_id"]; isOneToOne: false; referencedRelation: "super_logik_evidence_snapshots"; referencedColumns: ["id"] }
+        ];
+      };
+      super_logik_prediction_outcomes: {
+        Row: {
+          id: string;
+          prediction_id: string;
+          outcome_key: string;
+          actual_result: Json;
+          verification_source: Json;
+          resolved_at: string;
+          brier_score: number | null;
+          log_loss: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          prediction_id: string;
+          outcome_key: string;
+          actual_result: Json;
+          verification_source?: Json;
+          resolved_at: string;
+          brier_score?: number | null;
+          log_loss?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          prediction_id?: string;
+          outcome_key?: string;
+          actual_result?: Json;
+          verification_source?: Json;
+          resolved_at?: string;
+          brier_score?: number | null;
+          log_loss?: number | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "super_logik_prediction_outcomes_prediction_id_fkey";
+            columns: ["prediction_id"];
+            isOneToOne: true;
+            referencedRelation: "super_logik_predictions";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      super_logik_prediction_feedback: {
+        Row: { id: string; prediction_id: string; model_id: string; user_id: string; feedback_type: string; reason: string | null; created_at: string };
+        Insert: { id?: string; prediction_id: string; model_id: string; user_id: string; feedback_type: string; reason?: string | null; created_at?: string };
+        Update: { id?: string; prediction_id?: string; model_id?: string; user_id?: string; feedback_type?: string; reason?: string | null; created_at?: string };
+        Relationships: [
+          { foreignKeyName: "super_logik_prediction_feedback_prediction_id_fkey"; columns: ["prediction_id"]; isOneToOne: false; referencedRelation: "super_logik_predictions"; referencedColumns: ["id"] },
+          { foreignKeyName: "super_logik_prediction_feedback_model_id_fkey"; columns: ["model_id"]; isOneToOne: false; referencedRelation: "super_logik_models"; referencedColumns: ["id"] }
+        ];
+      };
     }
     Views: {
       match_h2h: {

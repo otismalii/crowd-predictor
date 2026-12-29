@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { safeFetch } from "@/lib/api";
-import type { Fixture } from "@/types/sportsbook";
+import type { CompetitionRef, Fixture } from "@/types/sportsbook";
 
 
 import { dedupeFixtures } from "@/lib/fixtureDedup";
@@ -43,31 +43,32 @@ export async function fetchFixtures(opts: {
   }
 
   if (competitionSlug) {
-    const { data: competition, error: competitionError } = await safeFetch<any>(
+    const { data: competition, error: competitionError } = await safeFetch<unknown>(
       supabase.from("competitions").select("id").eq("slug", competitionSlug).maybeSingle(),
     );
     if (competitionError) return { data: [], error: competitionError };
-    if (!competition?.id) return { data: [], error: null };
-    query = query.eq("competition_id", competition.id);
+    const competitionId = (competition as { id?: string } | null)?.id;
+    if (!competitionId) return { data: [], error: null };
+    query = query.eq("competition_id", competitionId);
   }
 
   // Over-fetch so duplicates from the second feed don't eat into the visible limit.
-  const { data, error } = await safeFetch<any[]>(query.limit(limit * 2));
-  return { data: dedupeFixtures((data ?? []) as Fixture[]).slice(0, limit), error };
+  const { data, error } = await safeFetch<unknown[]>(query.limit(limit * 2));
+  return { data: dedupeFixtures((data ?? []) as unknown as Fixture[]).slice(0, limit), error };
 }
 
 export async function fetchFixture(id: string) {
-  const { data, error } = await safeFetch<any>(
+  const { data, error } = await safeFetch<unknown>(
     supabase.from("platform_matches").select(FIXTURE_SELECT).eq("id", id).maybeSingle(),
   );
-  return { data: (data ?? null) as Fixture | null, error };
+  return { data: (data ?? null) as unknown as Fixture | null, error };
 }
 
 export async function fetchCompetitions() {
-  const { data, error } = await safeFetch<any[]>(
+  const { data, error } = await safeFetch<unknown[]>(
     supabase.from("competitions").select("id, name, short_name, slug, country, logo_url")
       .eq("is_active", true).order("tier", { ascending: true }).limit(40),
   );
-  return { data: data ?? [], error };
+  return { data: (data ?? []) as unknown as CompetitionRef[], error };
 }
 
