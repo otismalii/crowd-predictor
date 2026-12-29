@@ -1,13 +1,11 @@
 import { ChartNoAxesCombined, ShieldCheck } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 
 export default function Performance() {
   return (
     <div className="pitch-page min-h-screen pb-24">
       <SEOHead title="Performance — Betwise" description="Transparent Super Logik prediction scoring and calibration metrics." />
-      <Navbar />
+      
       <main className="container max-w-5xl py-6 sm:py-9">
         <header className="mb-6 border-b border-white/10 pb-5">
           <p className="pitch-kicker">Super Logik / Quality report</p>
@@ -33,7 +31,7 @@ export default function Performance() {
           </p>
         </section>
       </main>
-      <Footer />
+      
     </div>
   );
 }
