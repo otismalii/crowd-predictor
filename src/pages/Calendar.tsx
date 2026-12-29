@@ -60,7 +60,7 @@ const Calendar = () => {
   const matchesForDay = (day: Date) => visibleMatches.filter((match) => isSameDay(new Date(match.kickoff_at), day));
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Match Calendar — Betwise" description="A month-by-month football fixture calendar for all matches or your followed clubs." />
       
       <main className="container max-w-7xl py-7 sm:py-10">
