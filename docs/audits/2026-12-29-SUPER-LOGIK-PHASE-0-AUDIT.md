@@ -243,3 +243,78 @@ A truncated tool excerpt initially appeared to show an undefined insert-error va
 ## 10. Audit disposition
 
 Phase 0 findings are recorded. Phase 0 is not fully closed until the fixture crosswalk, guest-session identifier lifecycle, complete migration dependency graph, and full authenticated/runtime test inventory are verified. Phases 1–8 remain gated by the acceptance criteria above.
+
+
+## 11. Phase 0 evidence refresh — 29 December 2026 (supersedes earlier counts where stated)
+
+A second read-only inspection was performed against the live project after the initial audit draft. These results refine, rather than erase, the findings above.
+
+### 11.1 Fixture identity crosswalk — direct SQL verification
+
+- `matches`: 3,513 rows.
+- `platform_matches`: 3,513 rows.
+- Every `platform_matches.legacy_match_id` is populated (3,513/3,513).
+- Every legacy ID resolves to exactly one `matches.id` (0 missing/orphan mappings).
+- Every `matches` row is referenced by a `platform_matches` row (0 unmapped legacy rows).
+- No duplicate non-null `matches.external_match_id` values were found.
+- The crosswalk is complete, but the records are not fully semantically aligned:
+  - 2,497 rows have matching `finished` status.
+  - 230 rows are `platform_matches=finished` while `matches=live`.
+  - 179 rows are `platform_matches=postponed` while `matches=live`.
+  - 489 rows are `platform_matches=postponed` while `matches=upcoming`.
+  - 111 rows have matching `upcoming` status.
+  - 7 rows have matching `postponed` status.
+  - Total status mismatches: 898/3,513 (25.56%).
+- No kickoff mismatches or score mismatches were found in the crosswalk.
+- The 3,513 fixtures contain 264 repeated unordered team-pair combinations (538 rows in those combinations). This is not itself proof of duplicate fixtures: teams can meet repeatedly across seasons/competitions. Duplicate detection must include kickoff, competition, season, provider identity, and home/away orientation.
+
+**Disposition:** `platform_matches` remains the proposed canonical fixture authority, but status reconciliation is a release blocker. Do not bulk-copy statuses between tables. First determine which system/provider owns each status transition and whether legacy rows are stale snapshots.
+
+### 11.2 Match coverage profile — direct SQL verification
+
+- `platform_matches` has 2,727 rows marked `finished`.
+- 2,726 of those have both scores populated; one finished row has incomplete score data.
+- 1,101/3,513 rows have `season_id IS NULL` (31.34%).
+- Competition, home-team, and away-team IDs are populated for all 3,513 rows.
+- These totals supersede the earlier 2,721 finished-scored cohort estimate in this document. The one-row score gap is explicit; do not silently treat it as a score of zero.
+
+**Disposition:** Phase 1 contracts must model season as nullable and score completeness independently from match status. Backfill only from authoritative provider evidence, not inferred season labels.
+
+### 11.3 Historical crowd data and references — direct SQL verification
+
+- `markets`: 1,536 rows.
+- `market_outcomes`: 3,818 rows.
+- `positions`: 9 rows.
+- `trades`: 9 rows.
+- 1,492 markets have both `match_id` and `platform_match_id`; all 1,492 pairs resolve and point to the same fixture.
+- 44 markets have neither match reference.
+- No broken non-null legacy or platform match references were found.
+
+**Disposition:** This is a verified clean cross-reference for the 1,492 linked markets. Preserve the 44 unlinked markets as valid historical records until their semantics are understood; do not force-link them.
+
+### 11.4 Deployed-versus-repository prediction function drift
+
+The deployed `super-logik-predict` version 3 and the branch source at `feat/betwise-phases-4-6` are not identical:
+
+- Deployed source inlines its Poisson probability calculation; branch source imports `buildPoissonOutcomeProbabilities` from `src/lib/superLogik.ts`.
+- The deployed version throws on any prediction insert error; branch source treats PostgreSQL unique-violation code `23505` as an idempotent race and continues.
+- Both require the absent Super Logik model/evidence/prediction tables and perform service-role writes after checking the caller's admin role.
+- The deployed function was retrieved for source inspection only; it was not invoked.
+
+**Disposition:** Treat the deployed function artifact as a separate release artifact. Before any rollout, compare and explicitly promote a single reviewed source revision, test idempotency under concurrent requests, and verify the exact database migration dependencies. Do not infer deployed behavior from the branch source.
+
+### 11.5 Migration-history precision
+
+The live migration ledger contains 71 entries and ends at version `20261205210035`. The repository migrations dated 4 December and 24 December listed in Section 2 are not represented by matching applied versions in the returned ledger. The live database is not a safe target for blind migration replay; first classify each migration as absent, partially applied, manually satisfied, or conflicting.
+
+### 11.6 Updated Phase 0 gate
+
+Phase 0 is **partially complete, not closed**. The fixture ID crosswalk is complete and the linked market references reconcile, but the following remain open:
+1. Explain and resolve the 898 status divergences through an evidence-backed authority map.
+2. Identify the one finished fixture with incomplete score and validate its provider record.
+3. Reconcile the 1,101 missing season IDs without guessing.
+4. Complete the migration-by-migration object and dependency crosswalk.
+5. Trace guest-session ID generation, transport, entropy, expiry, and all consumers.
+6. Compare deployed and branch Edge Function artifacts and complete authenticated staging tests.
+
+No production SQL, data mutation, migration, Edge Function invocation/deployment, branch reset/rebase, or financial operation was performed during this refresh.
