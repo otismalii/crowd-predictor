@@ -26,11 +26,11 @@ export default function AccountProfile() {
   const person = own ? profile : publicProfile.data;
   const handleSignOut = async () => { await signOut(); navigate("/"); };
 
-  if (!id) return <div className="pitch-page min-h-screen pb-24"><main className="container max-w-3xl py-16 text-center text-muted-foreground">Profile not found.</main></div>;
-  if (!own && publicProfile.isLoading) return <div className="pitch-page min-h-screen pb-24"><main className="container max-w-3xl py-16 text-center text-muted-foreground">Loading profile…</main></div>;
-  if (!own && (publicProfile.error || !person)) return <div className="pitch-page min-h-screen pb-24"><main className="container max-w-3xl py-16 text-center text-muted-foreground">This public profile is unavailable.</main></div>;
+  if (!id) return <div className="pitch-content"><main className="container max-w-3xl py-16 text-center text-muted-foreground">Profile not found.</main></div>;
+  if (!own && publicProfile.isLoading) return <div className="pitch-content"><main className="container max-w-3xl py-16 text-center text-muted-foreground">Loading profile…</main></div>;
+  if (!own && (publicProfile.error || !person)) return <div className="pitch-content"><main className="container max-w-3xl py-16 text-center text-muted-foreground">This public profile is unavailable.</main></div>;
 
-  return <div className="pitch-page min-h-screen pb-24"><SEOHead title={(person?.username || "Member") + " — Betwise"} description="Betwise member profile and account shortcuts." /><main className="container max-w-3xl py-6 sm:py-9">
+  return <div className="pitch-content"><SEOHead title={(person?.username || "Member") + " — Betwise"} description="Betwise member profile and account shortcuts." /><main className="container max-w-3xl py-6 sm:py-9">
     <Link to="/" className="inline-flex items-center gap-2 text-xs text-white/50 hover:text-white"><ArrowLeft className="h-4 w-4" />Today</Link>
     <section className="mt-7 rounded-3xl border border-white/10 bg-white/[.025] p-6 sm:p-8">
       <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
