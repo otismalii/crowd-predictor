@@ -7,20 +7,15 @@ import { Search, Command as CmdIcon, Home } from "lucide-react";
 import { ROUTE_META } from "./adminNav";
 import { AdminCommandPalette } from "./AdminCommandPalette";
 import { useAdminRole } from "@/hooks/useAdminRole";
-
-const envLabel = () => {
-  if (typeof window === "undefined") return "prod";
-  const h = window.location.hostname;
-  if (h.includes("lovable.app") || h.includes("localhost") || h.includes("preview")) return "preview";
-  return "prod";
-};
+import { getDeploymentEnvironment } from "@/lib/deploymentEnvironment";
 
 export const AdminTopbar = () => {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const { role } = useAdminRole();
   const meta = ROUTE_META[pathname] ?? { group: "Admin", title: "" };
-  const env = envLabel();
+  const env = getDeploymentEnvironment(__APP_DEPLOYMENT_ENV__);
+  const envText = env === "production" ? "prod" : env === "development" ? "dev" : env;
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border/40 bg-background/95 backdrop-blur px-3 sm:px-4">
@@ -33,8 +28,8 @@ export const AdminTopbar = () => {
         {meta.title && <><span>/</span><span className="text-foreground font-medium truncate">{meta.title}</span></>}
       </nav>
       <div className="ml-auto flex items-center gap-2">
-        <Badge variant={env === "prod" ? "destructive" : "secondary"} className="hidden sm:inline-flex text-[10px] uppercase">
-          {env}
+        <Badge variant={env === "production" ? "destructive" : env === "unknown" ? "outline" : "secondary"} className="hidden sm:inline-flex text-[10px] uppercase">
+          {envText}
         </Badge>
         {role && (
           <Badge variant="outline" className="hidden md:inline-flex text-[10px] uppercase">{role.replace("_", " ")}</Badge>
