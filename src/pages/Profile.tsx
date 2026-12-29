@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Target, TrendingUp, Users, Calendar, Zap, Pencil, ArrowUpRight, ArrowDownLeft } from "lucide-react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import GradientText from "@/components/reactbits/GradientText";
 import AnimatedCounter from "@/components/reactbits/AnimatedCounter";
@@ -73,7 +71,7 @@ const Profile = () => {
 
   if (loading) return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      
       <div className="container py-8">
         <ProfileSkeleton />
       </div>
@@ -82,7 +80,7 @@ const Profile = () => {
 
   if (!profile) return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      
       <div className="container py-20 text-center text-muted-foreground">Profile not found.</div>
     </div>
   );
@@ -95,7 +93,7 @@ const Profile = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      
 
       <div className="container py-8 max-w-2xl">
         <AnimatePresence mode="wait">
@@ -334,7 +332,7 @@ const Profile = () => {
           </TabsContent>
         </Tabs>
       </div>
-      <Footer />
+      
     </div>
   );
 };
