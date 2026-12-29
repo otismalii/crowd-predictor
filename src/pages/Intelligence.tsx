@@ -3,8 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Radio, ShieldCheck, Sparkles, Search, ArrowLeftRight, Newspaper, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import SuperLogikPredictions from "@/components/super-logik/SuperLogikPredictions";
@@ -167,7 +165,7 @@ const Intelligence = () => {
   return (
     <div className="pitch-page min-h-screen pb-24">
       <SEOHead title="Football Intelligence — Betwise" description="A source-aware feed of football results, club updates and recorded transfer activity." />
-      <Navbar />
+      
       <main className="container max-w-7xl py-6 sm:py-9">
         <header className="pitch-hero relative mb-7 overflow-hidden rounded-[2rem] p-5 sm:p-9">
           <div className="pitch-hero-orbit" />
@@ -280,7 +278,7 @@ const Intelligence = () => {
           </div>
         )}
       </main>
-      <Footer />
+      
     </div>
   );
 };
