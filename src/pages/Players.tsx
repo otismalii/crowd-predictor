@@ -47,7 +47,7 @@ const Players = () => {
   }, [players, search, position]);
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Player Index — Betwise" description="Search player records and squad details from the connected football database." />
       
       <main className="container max-w-6xl py-7 sm:py-10">
