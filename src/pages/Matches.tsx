@@ -2,8 +2,6 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, CalendarDays, Clock3, Radio, RefreshCw, Search, Trophy } from "lucide-react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 import TeamCrest from "@/components/sportsbook/TeamCrest";
 import { Button } from "@/components/ui/button";
@@ -121,7 +119,7 @@ export default function Matches() {
   return (
     <div className="pitch-page min-h-screen pb-24">
       <SEOHead title="Matches — Betwise" description="Browse canonical live, upcoming and completed football fixtures." />
-      <Navbar />
+      
       <main className="container max-w-6xl py-6 sm:py-9">
         <header className="mb-6 flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -211,7 +209,7 @@ export default function Matches() {
           <p className="mt-3 text-[10px] text-muted-foreground/60">Search applies to the fetched result set; it does not query the full fixture archive.</p>
         </section>
       </main>
-      <Footer />
+      
     </div>
   );
 }
