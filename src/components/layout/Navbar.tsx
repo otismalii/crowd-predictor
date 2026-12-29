@@ -31,9 +31,9 @@ export default function Navbar() {
     navigate("/");
   };
 
-  return <nav className="sticky top-0 z-40 border-b border-white/10 bg-[#080d0a]/90 backdrop-blur-xl">
+  return <nav aria-label="Primary navigation" className="sticky top-0 z-40 border-b border-white/10 bg-[#080d0a]/90 backdrop-blur-xl">
     <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-      <Link to="/" className="flex items-center gap-2.5">
+      <Link to="/" aria-label="Betwise home" className="flex items-center gap-2.5">
         <motion.span whileHover={{ rotate: -4, scale: 1.04 }} className="inline-flex"><BetwiseMark size={34} /></motion.span>
         <span className="font-display text-lg font-black tracking-[.14em] text-foreground">BETWISE<span className="text-primary">.</span></span>
         <span className="hidden border-l border-white/15 pl-2 text-[9px] font-semibold uppercase tracking-[.15em] text-white/40 xl:inline">Powered by Super Logik</span>
@@ -41,8 +41,8 @@ export default function Navbar() {
       <div className="hidden items-center gap-0.5 md:flex">
         {primaryNavigation.map((item) => {
           const active = isPrimaryNavigationActive(item.key, location.pathname);
-          return <Link key={item.key} to={item.to} aria-current={active ? "page" : undefined} className={active ? "relative flex items-center gap-1 rounded-lg px-1.5 py-2 text-[10px] font-bold text-primary lg:gap-2 lg:px-2 lg:text-xs" : "flex items-center gap-1 rounded-lg px-1.5 py-2 text-[10px] font-medium text-white/55 transition hover:bg-white/5 hover:text-white lg:gap-2 lg:px-2 lg:text-xs"}>
-            <item.icon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />{item.label}
+          return <Link key={item.key} to={item.to} aria-current={active ? "page" : undefined} className={active ? "relative flex min-h-11 items-center gap-1 rounded-lg px-2 text-[10px] font-bold text-primary lg:gap-2 lg:text-xs" : "flex min-h-11 items-center gap-1 rounded-lg px-2 text-[10px] font-medium text-white/55 transition hover:bg-white/5 hover:text-white lg:gap-2 lg:text-xs"}>
+            <item.icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />{item.label}
             {active && <motion.span layoutId="betwise-nav-active" className="absolute inset-x-2 -bottom-1 h-0.5 rounded-full bg-primary" />}
           </Link>;
         })}
