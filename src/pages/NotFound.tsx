@@ -4,15 +4,13 @@ import { Home, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GradientText from "@/components/reactbits/GradientText";
 import Aurora from "@/components/reactbits/Aurora";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 
 const NotFound = () => {
   const location = useLocation();
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      
       <div className="relative flex items-center justify-center min-h-[70vh] px-4 overflow-hidden">
         <Aurora />
         <motion.div
@@ -60,7 +58,7 @@ const NotFound = () => {
           </motion.div>
         </motion.div>
       </div>
-      <Footer />
+      
     </div>
   );
 };
