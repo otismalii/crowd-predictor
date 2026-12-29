@@ -163,7 +163,7 @@ const Intelligence = () => {
   ];
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Football Intelligence — Betwise" description="A source-aware feed of football results, club updates and recorded transfer activity." />
       
       <main className="container max-w-7xl py-6 sm:py-9">
