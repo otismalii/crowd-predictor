@@ -116,7 +116,7 @@ const Teams = () => {
   const activeCompetition = competitions.find((item) => item.id === competitionId);
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Club Directory — Betwise" description="A structured football directory with club crests, national sides, competitions and your followed teams." />
       
       <main className="container max-w-7xl py-6 sm:py-9">
