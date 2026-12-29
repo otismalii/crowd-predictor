@@ -3,7 +3,7 @@ import SEOHead from "@/components/SEOHead";
 
 export default function Performance() {
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="Performance — Betwise" description="Transparent Super Logik prediction scoring and calibration metrics." />
       
       <main className="container max-w-5xl py-6 sm:py-9">
