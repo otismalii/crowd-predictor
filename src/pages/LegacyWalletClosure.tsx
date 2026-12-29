@@ -51,7 +51,7 @@ export default function LegacyWalletClosure() {
   };
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead
         title="Legacy balance closure — Betwise"
         description="Review historical wallet ledger entries and request withdrawal of an existing balance."
