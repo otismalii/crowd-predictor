@@ -26,7 +26,7 @@ export default function SubscriptionPage() {
   });
   const isActive = Boolean(current.data && new Date(current.data.expires_at).getTime() > Date.now());
 
-  return <div className="pitch-page min-h-screen pb-24"><SEOHead title="Subscription — Betwise" description="Review your Betwise subscription plan and account entitlement." /><main className="container max-w-4xl py-6 sm:py-9">
+  return <div className="pitch-content"><SEOHead title="Subscription — Betwise" description="Review your Betwise subscription plan and account entitlement." /><main className="container max-w-4xl py-6 sm:py-9">
     <Link to="/" className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Today</Link>
     <div className="mt-8 flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><CreditCard className="h-5 w-5" /></span><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary">Account</p><h1 className="text-3xl font-black">Subscription</h1></div></div>
     {!user ? <section className="mt-7 rounded-2xl border border-border p-6"><h2 className="text-lg font-bold">Sign in to manage your plan</h2><Button asChild className="mt-4"><Link to="/auth">Sign in</Link></Button></section> :
