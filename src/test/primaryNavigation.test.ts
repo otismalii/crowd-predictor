@@ -1,18 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { isPrimaryNavigationActive } from "@/routes/primaryNavigation";
+import { isPrimaryNavigationActive, primaryNavigation } from "@/routes/primaryNavigation";
 
 describe("primary navigation route matching", () => {
+  it("exposes exactly five canonical destinations in the agreed order", () => {
+    expect(primaryNavigation.map(({ key, to, label }) => [key, to, label])).toEqual([
+      ["today", "/", "Today"],
+      ["matches", "/sports", "Matches"],
+      ["intel", "/intelligence", "Intel"],
+      ["slips", "/my-slips", "My Slips"],
+      ["performance", "/performance", "Performance"],
+    ]);
+  });
+
   it("keeps Today exclusive to the canonical home route", () => {
     expect(isPrimaryNavigationActive("today", "/")).toBe(true);
     expect(isPrimaryNavigationActive("today", "/sports")).toBe(false);
   });
 
   it("groups fixture, team and match routes under Matches", () => {
-    expect(isPrimaryNavigationActive("matches", "/sports")).toBe(true);
-    expect(isPrimaryNavigationActive("matches", "/sports/premier-league")).toBe(true);
-    expect(isPrimaryNavigationActive("matches", "/match/fixture-id")).toBe(true);
-    expect(isPrimaryNavigationActive("matches", "/club/arsenal")).toBe(true);
-    expect(isPrimaryNavigationActive("matches", "/players")).toBe(true);
+    for (const path of ["/sports", "/sports/premier-league", "/match/fixture-id", "/club/arsenal", "/teams", "/my-matches", "/players", "/calendar"]) {
+      expect(isPrimaryNavigationActive("matches", path)).toBe(true);
+    }
+    expect(isPrimaryNavigationActive("matches", "/intelligence")).toBe(false);
   });
 
   it("keeps Intel, My Slips and Performance distinct", () => {

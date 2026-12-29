@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Activity, ArrowUpRight, BrainCircuit, CalendarDays, ChevronRight, Clock3, Search } from "lucide-react";
 import { fetchFixtures } from "@/services/sportsbookService";
 import type { Fixture } from "@/types/sportsbook";
+import { formatLiveScore } from "@/lib/fixturePresentation";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -29,7 +30,7 @@ function FixtureRow({ fixture }: { fixture: Fixture }) {
         </div>
       </div>
       <div className="min-w-[76px] text-center">
-        {live ? <><span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Live</span><p className="mt-1 font-mono text-lg font-bold">{fixture.home_score ?? 0} : {fixture.away_score ?? 0}</p><p className="text-[10px] text-muted-foreground">{fixture.minute ? `${fixture.minute}'` : "In play"}</p></> :
+        {live ? <><span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" /> Live</span><p className="mt-1 font-mono text-lg font-bold">{formatLiveScore(fixture.home_score, fixture.away_score)}</p><p className="text-[10px] text-muted-foreground">{fixture.minute ? `${fixture.minute}'` : "In play"}</p></> :
           <><p className="font-mono text-sm font-semibold">{formatKickoff(fixture.kickoff_at)}</p><p className="mt-1 text-[10px] text-muted-foreground">{new Date(fixture.kickoff_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</p></>}
       </div>
       <div className="flex min-w-0 items-center justify-end gap-2 text-right">
