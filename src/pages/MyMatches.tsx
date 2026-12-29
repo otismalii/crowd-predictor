@@ -82,7 +82,7 @@ export default function MyMatches() {
   }), [fixturesQuery.data, search]);
 
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead title="My Clubs — Betwise" description="Followed-club fixtures and match updates from the canonical football feed." />
       
       <main className="container max-w-5xl py-6 sm:py-9">
