@@ -48,7 +48,7 @@ const sections = [
 
 export default function Rules() {
   return (
-    <div className="pitch-page min-h-screen pb-24">
+    <div className="pitch-content">
       <SEOHead
         title="Product Rules & Data — Betwise"
         description="How Betwise prediction drafts, Super Logik model output, external ticket records and historical data are handled."
